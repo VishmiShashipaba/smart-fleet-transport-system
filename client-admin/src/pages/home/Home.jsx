@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import "./home.css";
 
 const LOGIN_URL = "/login";
+const wrap = "mx-auto max-w-[1160px] px-5 sm:px-8";
+const h2 = "text-[clamp(26px,3.4vw,36px)] leading-[1.15] font-bold tracking-[-0.01em]";
 
 const stops = [
   { key: "A", name: "Store A", note: "Loaded 120 units", time: "8:15" },
@@ -33,9 +34,12 @@ const roles = [
   { title: "Drivers", text: "See assigned trips and stops, navigate, share location and update status from the mobile app." },
 ];
 
-function LoginButton({ className = "" }) {
+function LoginButton({ className = "px-[22px] py-3" }) {
   return (
-    <Link className={`sf-btn sf-btn-orange ${className}`} to={LOGIN_URL}>
+    <Link
+      className={`inline-block rounded-lg bg-brand font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-brand ${className}`}
+      to={LOGIN_URL}
+    >
       Log in
     </Link>
   );
@@ -43,54 +47,64 @@ function LoginButton({ className = "" }) {
 
 export default function Home() {
   return (
-    <div className="sf">
-      <header className="sf-hero">
-        <div className="sf-wrap">
-          <div className="sf-bar">
-            <span className="sf-brand">
-              <span className="sf-logo">SF</span>
+    <div className="bg-page leading-relaxed text-ink">
+      <header className="bg-navy text-white">
+        <div className={wrap}>
+          <div className="flex items-center justify-between py-6">
+            <span className="flex items-center gap-2.5 font-semibold">
+              <span className="rounded-md bg-brand px-2 py-[5px] text-[13px] font-bold text-navy">SF</span>
               Smart Fleet and Store
             </span>
-            <nav className="sf-links" aria-label="Main">
-              <span>Features</span>
-              <span>How it works</span>
-              <span>Who uses it</span>
-              <LoginButton className="sf-btn-sm" />
+            <nav className="flex items-center gap-7" aria-label="Main">
+              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">Features</span>
+              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">How it works</span>
+              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">Who uses it</span>
+              <LoginButton className="px-[18px] py-[9px]" />
             </nav>
           </div>
 
-          <div className="sf-hero-grid">
+          <div className="grid items-center gap-14 pt-10 pb-16 min-[900px]:grid-cols-[1.1fr_1fr] min-[900px]:pt-[72px] min-[900px]:pb-24">
             <div>
-              <h1>Every store, vehicle and trip in sync.</h1>
-              <p className="sf-lead">
+              <h1 className="text-[clamp(36px,5.2vw,58px)] leading-[1.08] font-bold tracking-[-0.02em]">
+                Every store, vehicle and trip in sync.
+              </h1>
+              <p className="mt-5 max-w-[30em] text-lg text-[#c3d1d9]">
                 Book transport between your three stores, group bookings into multi-stop trips and
                 follow every vehicle on the map.
               </p>
-              <div className="sf-cta">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <LoginButton />
-                <span className="sf-btn sf-btn-ghost">See how it works</span>
+                <span className="inline-block cursor-default rounded-lg border border-[#4a6677] px-[22px] py-3 font-semibold text-white">
+                  See how it works
+                </span>
               </div>
             </div>
 
-            <div className="sf-trip" aria-label="Example trip">
-              <div className="sf-trip-h">
-                <b>Trip T-0409 · WP-4521</b>
-                <span className="sf-pill">On the way</span>
+            <div className="rounded-[14px] bg-card p-[22px] text-ink shadow-[0_20px_50px_rgba(0,0,0,0.28)]" aria-label="Example trip">
+              <div className="mb-[18px] flex items-center justify-between">
+                <b className="text-[15px]">Trip T-0409 · WP-4521</b>
+                <span className="rounded-full bg-pill px-2.5 py-0.5 text-xs font-semibold text-pillfg">On the way</span>
               </div>
-              <ul className="sf-stops">
+              <ul className="relative before:absolute before:top-3 before:bottom-3 before:left-[11px] before:w-0.5 before:bg-line before:content-['']">
                 {stops.map((s) => (
-                  <li key={s.key}>
-                    <span className={`sf-n ${s.active ? "on" : ""}`}>{s.key}</span>
+                  <li key={s.key} className="relative grid grid-cols-[24px_1fr_auto] items-center gap-3.5 py-[9px]">
+                    <span
+                      className={`relative grid size-6 place-items-center rounded-full text-xs font-bold ${
+                        s.active ? "bg-brand text-navy" : "bg-navy text-white"
+                      }`}
+                    >
+                      {s.key}
+                    </span>
                     <div>
                       {s.name}
                       <br />
-                      <small>{s.note}</small>
+                      <small className="text-muted">{s.note}</small>
                     </div>
-                    <small>{s.time}</small>
+                    <small className="text-muted">{s.time}</small>
                   </li>
                 ))}
               </ul>
-              <div className="sf-trip-f">
+              <div className="mt-3.5 flex flex-wrap justify-between gap-2 border-t border-line pt-3.5 text-[13px] text-muted">
                 <span>Driver: K. Perera</span>
                 <span>Last GPS update: 1 min ago</span>
               </div>
@@ -99,54 +113,59 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="sf-wrap">
-        <section className="sf-section">
-          <h2>One place to run transport between stores</h2>
-          <p className="sf-intro">No more vehicles queuing at the same loading area or leaving half empty.</p>
-          <div className="sf-feat">
+      <main className={wrap}>
+        <section className="pt-[84px]">
+          <h2 className={`${h2} max-w-[20em]`}>One place to run transport between stores</h2>
+          <p className="mt-3 max-w-[36em] text-muted">
+            No more vehicles queuing at the same loading area or leaving half empty.
+          </p>
+          <div className="mt-10 grid gap-x-10 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3">
             {features.map((f) => (
-              <div key={f.title}>
-                <h3>{f.title}</h3>
-                <p>{f.text}</p>
+              <div key={f.title} className="border-t-2 border-featline pt-[18px] pb-[34px]">
+                <h3 className="text-lg font-semibold">{f.title}</h3>
+                <p className="mt-1.5 text-[15px] text-muted">{f.text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="sf-section">
-          <h2>From request to handover in five steps</h2>
-          <ol className="sf-steps">
-            {steps.map((s) => (
-              <li key={s.title}>
-                <b>{s.title}</b>
-                <span>{s.text}</span>
+        <section className="pt-[84px]">
+          <h2 className={`${h2} max-w-[20em]`}>From request to handover in five steps</h2>
+          <ol className="mt-10 grid gap-5 min-[560px]:grid-cols-2 min-[900px]:grid-cols-5">
+            {steps.map((s, i) => (
+              <li key={s.title} className="rounded-xl bg-card px-[18px] py-5 shadow-sm">
+                <span className="mb-3 grid size-7 place-items-center rounded-full bg-brand text-[13px] font-bold text-navy">
+                  {i + 1}
+                </span>
+                <b className="mb-1 block">{s.title}</b>
+                <span className="text-sm text-muted">{s.text}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="sf-section">
-          <h2>Built for everyone on the route</h2>
-          <div className="sf-roles">
+        <section className="pt-[84px]">
+          <h2 className={`${h2} max-w-[20em]`}>Built for everyone on the route</h2>
+          <div className="mt-9 grid gap-x-14 min-[900px]:grid-cols-2">
             {roles.map((r) => (
-              <div key={r.title}>
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
+              <div key={r.title} className="border-t border-line py-[18px]">
+                <h3 className="text-lg font-semibold">{r.title}</h3>
+                <p className="mt-1.5 text-[15px] text-muted">{r.text}</p>
               </div>
             ))}
           </div>
         </section>
       </main>
 
-      <section className="sf-band">
-        <div className="sf-wrap">
-          <h2>Sign in to manage today&rsquo;s trips.</h2>
+      <section className="mt-24 bg-navy py-16 text-white">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6`}>
+          <h2 className={`${h2} max-w-[16em]`}>Sign in to manage today&rsquo;s trips.</h2>
           <LoginButton />
         </div>
       </section>
 
-      <footer className="sf-footer">
-        <div className="sf-wrap">
+      <footer className="bg-navy pb-7 text-[13px] text-[#8fa5b2]">
+        <div className={`${wrap} flex flex-wrap justify-between gap-3 border-t border-navy2 pt-[22px]`}>
           <span>Transportation Management System</span>
           <span>Smart Fleet and Store</span>
         </div>

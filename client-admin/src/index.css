@@ -1,5 +1,45 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
-*, *::before, *::after { box-sizing: border-box; }
-html, body, #root { margin: 0; min-height: 100%; }
+
+:root {
+  --sf-bg: #f4f6f5;
+  --sf-card: #fff;
+  --sf-text: #132d3d;
+  --sf-muted: #5b6b75;
+  --sf-line: #dde4e1;
+  --sf-pill-bg: #e1f2ea;
+  --sf-pill-fg: #2f7d5b;
+  --sf-featline: #132d3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sf-bg: #0e1b24;
+    --sf-card: #162a37;
+    --sf-text: #e8eef1;
+    --sf-muted: #9bb0bc;
+    --sf-line: #26404f;
+    --sf-pill-bg: #1c3a30;
+    --sf-pill-fg: #7fd1a8;
+    --sf-featline: #e8833a;
+  }
+}
+
+@theme {
+  --color-navy: #132d3d;
+  --color-navy2: #1d3d52;
+  --color-brand: #e8833a;
+}
+@theme inline {
+  --color-page: var(--sf-bg);
+  --color-card: var(--sf-card);
+  --color-ink: var(--sf-text);
+  --color-muted: var(--sf-muted);
+  --color-line: var(--sf-line);
+  --color-pill: var(--sf-pill-bg);
+  --color-pillfg: var(--sf-pill-fg);
+  --color-featline: var(--sf-featline);
+}
+
+html, body, #root { min-height: 100%; }
 body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 button, input { font: inherit; }
