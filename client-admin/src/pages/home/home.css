@@ -38,7 +38,7 @@
 
 .sf-wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
 
-/* Hero */
+
 .sf-hero { background: var(--navy); color: #fff; }
 .sf-bar { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
 .sf-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
@@ -56,7 +56,7 @@
 .sf-lead { margin-top: 20px; font-size: 18px; color: #c3d1d9; max-width: 30em; }
 .sf-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 
-/* Trip card */
+
 .sf-trip { background: var(--card); color: var(--text); border-radius: 14px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); }
 .sf-trip-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .sf-trip-h b { font-size: 15px; }
@@ -69,7 +69,7 @@
 .sf-stops small { color: var(--muted); }
 .sf-trip-f { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-/* Sections */
+
 .sf-section { padding: 84px 0 0; }
 .sf h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.01em; max-width: 20em; }
 .sf-intro { color: var(--muted); margin-top: 12px; max-width: 36em; }
@@ -88,14 +88,14 @@
 .sf-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 36px; }
 .sf-roles > div { padding: 18px 0; border-top: 1px solid var(--line); }
 
-/* CTA band + footer */
+
 .sf-band { background: var(--navy); color: #fff; margin-top: 96px; padding: 64px 0; }
 .sf-band .sf-wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
 .sf-band h2 { max-width: 16em; }
 .sf-footer { background: var(--navy); color: #8fa5b2; font-size: 13px; padding-bottom: 28px; }
 .sf-footer .sf-wrap { border-top: 1px solid var(--navy2); padding-top: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-/* Responsive */
+
 @media (max-width: 900px) {
   .sf-hero-grid { grid-template-columns: 1fr; padding: 40px 0 64px; }
   .sf-feat { grid-template-columns: 1fr 1fr; }
