@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const LOGIN_URL = "/login";
@@ -34,6 +35,12 @@ const roles = [
   { title: "Drivers", text: "See assigned trips and stops, navigate, share location and update status from the mobile app." },
 ];
 
+const navItems = [
+  { key: "features", label: "Features" },
+  { key: "how", label: "How it works" },
+  { key: "roles", label: "Who uses it" },
+];
+
 function LoginButton({ className = "px-[22px] py-3" }) {
   return (
     <Link
@@ -46,6 +53,14 @@ function LoginButton({ className = "px-[22px] py-3" }) {
 }
 
 export default function Home() {
+  const [active, setActive] = useState(null);
+  const panelRef = useRef(null);
+
+  const show = (key) => {
+    setActive(key);
+    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
   return (
     <div className="bg-page leading-relaxed text-ink">
       <header className="bg-navy text-white">
@@ -56,9 +71,18 @@ export default function Home() {
               Smart Fleet and Store
             </span>
             <nav className="flex items-center gap-7" aria-label="Main">
-              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">Features</span>
-              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">How it works</span>
-              <span className="text-[15px] font-medium text-[#c3d1d9] max-[900px]:hidden">Who uses it</span>
+              {navItems.map((n) => (
+                <button
+                  key={n.key}
+                  type="button"
+                  onClick={() => show(n.key)}
+                  className={`cursor-pointer text-[15px] font-medium hover:text-white max-[900px]:hidden ${
+                    active === n.key ? "text-white" : "text-[#c3d1d9]"
+                  }`}
+                >
+                  {n.label}
+                </button>
+              ))}
               <LoginButton className="px-[18px] py-[9px]" />
             </nav>
           </div>
@@ -74,9 +98,13 @@ export default function Home() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <LoginButton />
-                <span className="inline-block cursor-default rounded-lg border border-[#4a6677] px-[22px] py-3 font-semibold text-white">
+                <button
+                  type="button"
+                  onClick={() => show("how")}
+                  className="inline-block cursor-pointer rounded-lg border border-[#4a6677] px-[22px] py-3 font-semibold text-white hover:border-white"
+                >
                   See how it works
-                </span>
+                </button>
               </div>
             </div>
 
@@ -113,8 +141,15 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={wrap}>
-        <section className="pt-[84px]">
+      {active && (
+        <main ref={panelRef} className={`${wrap} scroll-mt-4 pb-4`}>
+          <div className="flex justify-end pt-6">
+            <button type="button" onClick={() => setActive(null)} className="cursor-pointer text-sm text-muted hover:text-ink">
+              Close ✕
+            </button>
+          </div>
+        {active === "features" && (
+        <section className="pt-6">
           <h2 className={`${h2} max-w-[20em]`}>One place to run transport between stores</h2>
           <p className="mt-3 max-w-[36em] text-muted">
             No more vehicles queuing at the same loading area or leaving half empty.
@@ -128,8 +163,10 @@ export default function Home() {
             ))}
           </div>
         </section>
+        )}
 
-        <section className="pt-[84px]">
+        {active === "how" && (
+        <section className="pt-6">
           <h2 className={`${h2} max-w-[20em]`}>From request to handover in five steps</h2>
           <ol className="mt-10 grid gap-5 min-[560px]:grid-cols-2 min-[900px]:grid-cols-5">
             {steps.map((s, i) => (
@@ -143,8 +180,10 @@ export default function Home() {
             ))}
           </ol>
         </section>
+        )}
 
-        <section className="pt-[84px]">
+        {active === "roles" && (
+        <section className="pt-6">
           <h2 className={`${h2} max-w-[20em]`}>Built for everyone on the route</h2>
           <div className="mt-9 grid gap-x-14 min-[900px]:grid-cols-2">
             {roles.map((r) => (
@@ -155,9 +194,11 @@ export default function Home() {
             ))}
           </div>
         </section>
+        )}
       </main>
+      )}
 
-      <section className="mt-24 bg-navy py-16 text-white">
+      <section className="mt-16 bg-navy py-16 text-white">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-6`}>
           <h2 className={`${h2} max-w-[16em]`}>Sign in to manage today&rsquo;s trips.</h2>
           <LoginButton />
