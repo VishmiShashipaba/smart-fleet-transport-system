@@ -3,6 +3,8 @@ import Footer from '../components/Footer';
 import KPICard from '../components/KPICard';
 import Navbar from '../components/navbar';
 import Sidebar from '../components/sidebar';
+import TripPlanning from './TripPlanning';
+import VehicleAllocation from './VehicleAllocation';
 
 const kpis = [
   { label: 'Total vehicles', value: '24', note: 'On the road now', tone: 'teal', icon: '▣' },
@@ -25,6 +27,11 @@ const statusStyles = {
 
 export default function AdminDashboard() {
   const [activeItem, setActiveItem] = useState('Overview');
+  const renderPage = () => {
+    if (activeItem === 'Vehicle allocation') return <VehicleAllocation />;
+    if (activeItem === 'Trip planning') return <TripPlanning />;
+    return <Overview />;
+  };
 
   return (
     <div className="flex min-h-screen min-w-[1024px] bg-slate-100">
@@ -33,19 +40,25 @@ export default function AdminDashboard() {
         <Navbar />
         <main className="flex-1 px-6 py-6">
           <div className="mx-auto max-w-7xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Admin / Overview
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-800">Admin Dashboard</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Monitor fleet activity, bookings and alerts across your service.
-            </p>
+            {renderPage()}
+          </div>
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+}
 
-            <section className="mt-6 grid grid-cols-4 gap-4" aria-label="Key metrics">
-              {kpis.map((kpi) => <KPICard key={kpi.label} {...kpi} />)}
-            </section>
-
-            <section className="mt-6 grid grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] gap-6">
+function Overview() {
+  return (
+    <>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Admin / Overview</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-800">Admin Dashboard</h1>
+      <p className="mt-1 text-sm text-slate-500">Monitor fleet activity, bookings and alerts across your service.</p>
+      <section className="mt-6 grid grid-cols-4 gap-4" aria-label="Key metrics">
+        {kpis.map((kpi) => <KPICard key={kpi.label} {...kpi} />)}
+      </section>
+      <section className="mt-6 grid grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] gap-6">
               <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-100 px-5 py-4">
                   <h2 className="font-bold text-slate-800">Recent bookings</h2>
@@ -90,10 +103,6 @@ export default function AdminDashboard() {
                 </ul>
               </div>
             </section>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    </div>
+    </>
   );
 }
