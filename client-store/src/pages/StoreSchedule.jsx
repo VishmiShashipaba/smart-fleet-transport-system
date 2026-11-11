@@ -60,13 +60,25 @@ function Badge({ children, color, background }) {
 
 export default function StoreSchedule() {
   const [day, setDay] = useState(0);
-  const [requested, setRequested] = useState(false);
+  const [search, setSearch] = useState('');
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [requestSubmitted, setRequestSubmitted] = useState(false);
+  const [request, setRequest] = useState({ vehicle: '', slot: '' });
 
   const dateLabel = day === -1
     ? 'Tuesday, 03 November 2026'
     : day === 1
       ? 'Thursday, 05 November 2026'
       : 'Wednesday, 04 November 2026';
+  const visibleArrivals = arrivals.filter(([, vehicle, route]) =>
+    `${vehicle} ${route}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  const submitRequest = (event) => {
+    event.preventDefault();
+    if (!request.vehicle || !request.slot) return;
+    setRequestSubmitted(true);
+    setShowRequestForm(false);
+  };
 
   return (
     <div style={styles.page}>
@@ -95,14 +107,16 @@ export default function StoreSchedule() {
       <div style={styles.content}>
         <header style={styles.topbar}>
           <div><small style={{ display: 'block', color: '#87969a', fontSize: 9, fontWeight: 700, letterSpacing: 1 }}>WEDNESDAY, 04 NOVEMBER 2026</small><strong style={{ fontSize: 13 }}>Colombo Central · Store Portal Workspace</strong></div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}><input aria-label="Search" placeholder="Search bookings, items, vehicles..." style={{ width: 235, padding: '9px 12px', border: '1px solid #dfe7e8', borderRadius: 7, fontSize: 10 }} /><span style={{ color: '#718187', fontSize: 18 }}>♧</span><span style={{ width: 29, height: 29, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#f7ab4c', color: '#4d2a0a', fontSize: 9, fontWeight: 700 }}>YW</span></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}><input aria-label="Search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search bookings, items, vehicles..." style={{ width: 235, padding: '9px 12px', border: '1px solid #dfe7e8', borderRadius: 7, fontSize: 10 }} /><span style={{ color: '#718187', fontSize: 18 }}>♧</span><span style={{ width: 29, height: 29, display: 'grid', placeItems: 'center', borderRadius: '50%', background: '#f7ab4c', color: '#4d2a0a', fontSize: 9, fontWeight: 700 }}>YW</span></div>
         </header>
 
         <main style={styles.main}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div><small style={{ color: '#718187', fontSize: 9, fontWeight: 700, letterSpacing: 1 }}>OPERATIONS / STORE SCHEDULE</small><h1 style={{ margin: '8px 0 4px', color: '#172d33', fontSize: 25 }}>Store loading schedule</h1><p style={{ ...styles.muted, margin: 0, fontSize: 11 }}>See when trucks are arriving and ensure loading by date.</p></div>
-            <button type="button" onClick={() => setRequested(true)} style={{ padding: '10px 14px', border: 0, borderRadius: 7, background: '#07353d', color: '#fff', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>{requested ? 'Loading slot requested' : '+ Book a loading slot'}</button>
+            <button type="button" onClick={() => setShowRequestForm((visible) => !visible)} style={{ padding: '10px 14px', border: 0, borderRadius: 7, background: '#07353d', color: '#fff', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>{showRequestForm ? 'Close request' : requestSubmitted ? 'Slot requested' : '+ Book a loading slot'}</button>
           </div>
+
+          {showRequestForm && <form onSubmit={submitRequest} style={{ ...styles.card, display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 10, marginTop: 14, padding: 14 }}><label style={{ ...styles.muted, fontSize: 10, fontWeight: 700 }}>Vehicle<input required value={request.vehicle} onChange={(event) => setRequest({ ...request, vehicle: event.target.value })} placeholder="Vehicle registration" style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5, padding: 8, border: '1px solid #dfe7e8', borderRadius: 5, fontSize: 10 }} /></label><label style={{ ...styles.muted, fontSize: 10, fontWeight: 700 }}>Preferred slot<select required value={request.slot} onChange={(event) => setRequest({ ...request, slot: event.target.value })} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5, padding: 8, border: '1px solid #dfe7e8', borderRadius: 5, background: '#fff', fontSize: 10 }}><option value="">Select a slot</option><option>08:00 - 09:30</option><option>10:00 - 11:30</option><option>01:00 - 02:30</option></select></label><button type="submit" style={{ alignSelf: 'end', padding: '9px 12px', border: 0, borderRadius: 5, background: '#16845b', color: '#fff', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>Request slot</button></form>}
 
           <section style={{ ...styles.card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, padding: '12px 14px' }}>
             <button type="button" onClick={() => setDay(day - 1)} style={{ border: '1px solid #dfe7e8', borderRadius: 5, background: '#fff', color: '#718187', cursor: 'pointer' }}>‹</button>
@@ -114,7 +128,7 @@ export default function StoreSchedule() {
             {bays.map((bay) => <article key={bay.name} style={{ ...styles.card, padding: 13 }}><div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #edf1f1', paddingBottom: 12 }}><div><strong style={{ display: 'block', fontSize: 12 }}>{bay.name}</strong><small style={{ ...styles.muted, fontSize: 9 }}>{bay.type}</small></div><Badge color={bay.stateColor} background={`${bay.stateColor}18`}>{bay.state}</Badge></div><div style={{ marginTop: 10 }}>{bay.slots.map(([time, vehicle, route, state, background, color]) => <div key={`${time}-${vehicle}`} style={{ padding: 9, marginBottom: 8, border: '1px solid #edf1f1', borderRadius: 6 }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><small style={{ ...styles.muted, fontSize: 9 }}>{time}</small><Badge color={color} background={background}>{state}</Badge></div><strong style={{ display: 'block', marginTop: 8, fontSize: 10 }}>{vehicle}</strong><small style={{ ...styles.muted, display: 'block', marginTop: 4, fontSize: 9 }}>{route}</small></div>)}</div></article>)}
           </section>
 
-          <section style={{ ...styles.card, marginTop: 18, overflow: 'hidden' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 15px', borderBottom: '1px solid #edf1f1' }}><div><strong style={{ display: 'block', fontSize: 12 }}>Upcoming truck arrivals today</strong><small style={{ ...styles.muted, display: 'block', marginTop: 4, fontSize: 9 }}>Simple timeline of scheduled vehicles arriving at the loading docks.</small></div><small style={{ ...styles.muted, fontSize: 9 }}>5 movements total</small></div>{arrivals.map(([time, vehicle, route, state]) => <div key={vehicle} style={{ display: 'grid', gridTemplateColumns: '125px 1.2fr 1.3fr 120px', gap: 14, alignItems: 'center', padding: '11px 15px', borderBottom: '1px solid #edf1f1', fontSize: 9 }}><strong style={styles.muted}>{time}</strong><strong>{vehicle}</strong><span style={styles.muted}>{route}</span><Badge color="#16845b" background="#e9f8f0">{state}</Badge></div>)}</section>
+          <section style={{ ...styles.card, marginTop: 18, overflow: 'hidden' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 15px', borderBottom: '1px solid #edf1f1' }}><div><strong style={{ display: 'block', fontSize: 12 }}>Upcoming truck arrivals today</strong><small style={{ ...styles.muted, display: 'block', marginTop: 4, fontSize: 9 }}>Simple timeline of scheduled vehicles arriving at the loading docks.</small></div><small style={{ ...styles.muted, fontSize: 9 }}>{visibleArrivals.length} movements total</small></div>{visibleArrivals.length ? visibleArrivals.map(([time, vehicle, route, state]) => <div key={vehicle} style={{ display: 'grid', gridTemplateColumns: '125px 1.2fr 1.3fr 120px', gap: 14, alignItems: 'center', padding: '11px 15px', borderBottom: '1px solid #edf1f1', fontSize: 9 }}><strong style={styles.muted}>{time}</strong><strong>{vehicle}</strong><span style={styles.muted}>{route}</span><Badge color="#16845b" background="#e9f8f0">{state}</Badge></div>) : <p style={{ margin: 0, padding: 16, ...styles.muted, fontSize: 10 }}>No arrivals match your search.</p>}</section>
         </main>
       </div>
     </div>

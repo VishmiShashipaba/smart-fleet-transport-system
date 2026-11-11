@@ -18,12 +18,17 @@ export default function VehicleAllocation() {
   const [vehicleList, setVehicleList] = useState(vehicles);
   const [newVehicle, setNewVehicle] = useState({ id: '', type: '', store: 'Colombo Central' });
   const [assignedBooking, setAssignedBooking] = useState(null);
+  const [formError, setFormError] = useState('');
 
   const addVehicle = (event) => {
     event.preventDefault();
-    if (!newVehicle.id.trim() || !newVehicle.type.trim()) return;
+    if (!newVehicle.id.trim() || !newVehicle.type.trim()) {
+      setFormError('Vehicle ID and vehicle type are required.');
+      return;
+    }
     setVehicleList([...vehicleList, [newVehicle.id.trim(), newVehicle.type.trim(), newVehicle.store, 'Ready']]);
     setNewVehicle({ id: '', type: '', store: 'Colombo Central' });
+    setFormError('');
     setShowAddForm(false);
   };
 
@@ -59,7 +64,8 @@ export default function VehicleAllocation() {
       </section>
 
       {showAddForm && (
-        <form onSubmit={addVehicle} className="mt-7 flex items-end gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <form onSubmit={addVehicle} className="mt-7 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-end gap-4">
           <label className="flex-1 text-xs font-semibold text-slate-600">
             Vehicle ID
             <input value={newVehicle.id} onChange={(event) => setNewVehicle({ ...newVehicle, id: event.target.value })} placeholder="VH-025" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal outline-none focus:border-cyan-700" />
@@ -76,11 +82,13 @@ export default function VehicleAllocation() {
               <option>Galle Store</option>
             </select>
           </label>
-          <button type="submit" className="rounded-md bg-cyan-950 px-4 py-2 text-sm font-semibold text-white">Save vehicle</button>
+            <button type="submit" className="rounded-md bg-cyan-950 px-4 py-2 text-sm font-semibold text-white">Save vehicle</button>
+          </div>
+          {formError && <p className="mt-3 text-xs font-semibold text-red-600" role="alert">{formError}</p>}
         </form>
       )}
 
-      <section className="mt-6 grid grid-cols-[minmax(180px,0.8fr)_minmax(0,2fr)] gap-5">
+      <section className="mt-6 grid gap-5 lg:grid-cols-[minmax(180px,0.8fr)_minmax(0,2fr)]">
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="font-bold text-slate-800">Availability overview</h2>
@@ -95,7 +103,7 @@ export default function VehicleAllocation() {
             ))}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:col-start-2">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="font-bold text-slate-800">Fleet vehicles</h2>
             <span className="text-xs text-slate-500">{vehicleList.length} vehicles shown</span>
@@ -121,7 +129,7 @@ export default function VehicleAllocation() {
             </tbody>
           </table>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:col-start-1">
           <h2 className="font-bold text-slate-800">Unallocated bookings</h2>
           <p className="mt-1 text-xs text-slate-500">Assign an available vehicle to resolve these requests.</p>
           <div className="mt-4 space-y-3">

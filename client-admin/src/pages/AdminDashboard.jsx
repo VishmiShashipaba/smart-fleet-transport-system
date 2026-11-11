@@ -8,9 +8,10 @@ import VehicleAllocation from './VehicleAllocation';
 
 const kpis = [
   { label: 'Total vehicles', value: '24', note: 'On the road now', tone: 'teal', icon: '▣' },
-  { label: 'Total bookings', value: '04', note: 'Needs review', tone: 'amber', icon: '▤' },
   { label: "Today's trips", value: '18', note: 'Scheduled today', tone: 'blue', icon: '↔' },
+  { label: 'Pending bookings', value: '04', note: 'Needs review', tone: 'amber', icon: '▤' },
   { label: 'Delayed trips', value: '02', note: 'Action needed', tone: 'red', icon: '!' },
+  { label: 'Completed trips', value: '11', note: 'Since 00:00', tone: 'teal', icon: '✓' },
 ];
 
 const bookings = [
@@ -29,7 +30,7 @@ export default function AdminDashboard() {
   const [activeItem, setActiveItem] = useState('Overview');
   const renderPage = () => {
     if (activeItem === 'Vehicle allocation') return <VehicleAllocation />;
-    if (activeItem === 'Trip planning') return <TripPlanning />;
+    if (activeItem === 'Trip planning' || activeItem === 'Trip management') return <TripPlanning />;
     return <Overview />;
   };
 
@@ -55,7 +56,7 @@ function Overview() {
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Admin / Overview</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-800">Admin Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">Monitor fleet activity, bookings and alerts across your service.</p>
-      <section className="mt-6 grid grid-cols-4 gap-4" aria-label="Key metrics">
+      <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5" aria-label="Key metrics">
         {kpis.map((kpi) => <KPICard key={kpi.label} {...kpi} />)}
       </section>
       <section className="mt-6 grid grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] gap-6">

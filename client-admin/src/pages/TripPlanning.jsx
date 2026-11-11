@@ -6,10 +6,10 @@ const requests = [
   ['BK-1042', 'Colombo - Kandy', '03:00 PM'],
 ];
 
-const trips = [
-  { time: '08:30 AM', route: 'Colombo - Kandy', vehicle: 'VH-024', color: 'bg-cyan-100 border-cyan-300' },
-  { time: '10:00 AM', route: 'Kandy - Galle', vehicle: 'VH-018', color: 'bg-emerald-100 border-emerald-300' },
-  { time: '11:15 AM', route: 'Galle - Colombo', vehicle: 'VH-011', color: 'bg-amber-100 border-amber-300' },
+const initialTrips = [
+  { id: 'trip-1', time: '08:30 AM', route: 'Colombo - Kandy', vehicle: 'VH-024', color: 'bg-cyan-100 border-cyan-300' },
+  { id: 'trip-2', time: '10:00 AM', route: 'Kandy - Galle', vehicle: 'VH-018', color: 'bg-emerald-100 border-emerald-300' },
+  { id: 'trip-3', time: '11:15 AM', route: 'Galle - Colombo', vehicle: 'VH-011', color: 'bg-amber-100 border-amber-300' },
 ];
 
 const topClasses = ['top-10', 'top-24', 'top-40'];
@@ -18,6 +18,21 @@ export default function TripPlanning() {
   const [store, setStore] = useState('All stores');
   const [view, setView] = useState('Day view');
   const [assignedRequest, setAssignedRequest] = useState(null);
+  const [trips, setTrips] = useState(initialTrips);
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [newTrip, setNewTrip] = useState({ time: '', route: '', vehicle: '' });
+
+  const scheduleTrip = (event) => {
+    event.preventDefault();
+    if (!newTrip.time || !newTrip.route || !newTrip.vehicle) return;
+    setTrips([...trips, {
+      id: `trip-${trips.length + 1}`,
+      ...newTrip,
+      color: 'bg-violet-100 border-violet-300',
+    }]);
+    setNewTrip({ time: '', route: '', vehicle: '' });
+    setShowScheduleForm(false);
+  };
 
   return (
     <div>
@@ -29,10 +44,19 @@ export default function TripPlanning() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Trip planning</h1>
           <p className="mt-1 text-sm text-slate-500">Build a conflict-free daily schedule across all three stores.</p>
         </div>
-        <button type="button" className="rounded-lg bg-cyan-950 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-cyan-800">
-          + Schedule trip
+        <button type="button" onClick={() => setShowScheduleForm((visible) => !visible)} className="rounded-lg bg-cyan-950 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-cyan-800">
+          {showScheduleForm ? 'Close form' : '+ Schedule trip'}
         </button>
       </div>
+
+      {showScheduleForm && (
+        <form onSubmit={scheduleTrip} className="mt-5 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4">
+          <input required value={newTrip.time} onChange={(event) => setNewTrip({ ...newTrip, time: event.target.value })} placeholder="08:30 AM" aria-label="Trip time" className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <input required value={newTrip.route} onChange={(event) => setNewTrip({ ...newTrip, route: event.target.value })} placeholder="Colombo - Kandy" aria-label="Trip route" className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <input required value={newTrip.vehicle} onChange={(event) => setNewTrip({ ...newTrip, vehicle: event.target.value })} placeholder="VH-024" aria-label="Vehicle" className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <button type="submit" className="rounded-md bg-cyan-950 px-3 py-2 text-sm font-bold text-white">Add to schedule</button>
+        </form>
+      )}
 
       <section className="mt-5 flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-3" aria-label="Schedule controls">
         <div>
@@ -72,9 +96,9 @@ export default function TripPlanning() {
               <div className="absolute inset-0 flex flex-col justify-between py-4">
                 {[1, 2, 3, 4, 5].map((line) => <span key={line} className="border-t border-dashed border-slate-100" />)}
               </div>
-              {trips.map(({ time, route, vehicle, color }, index) => (
-                <div key={route} className="relative">
-                  <div className={`absolute left-2 right-2 ${topClasses[index]} rounded-md border p-2 text-[10px] shadow-sm ${color}`}>
+              {trips.map(({ id, time, route, vehicle, color }, index) => (
+                <div key={id} className="relative">
+                  <div className={`absolute left-2 right-2 ${topClasses[index % topClasses.length]} rounded-md border p-2 text-[10px] shadow-sm ${color}`}>
                     <p className="font-bold text-slate-700">{time}</p>
                     <p className="mt-1 text-slate-600">{route}</p>
                     <p className="mt-1 font-semibold text-slate-500">{vehicle}</p>
