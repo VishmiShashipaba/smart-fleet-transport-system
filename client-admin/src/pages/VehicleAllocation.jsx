@@ -36,6 +36,7 @@ const vehicleStateStyles = {
 export default function VehicleAllocation() {
   const [selectedRequest, setSelectedRequest] = useState(requests[0]);
   const [selectedVehicle, setSelectedVehicle] = useState(vehicles[0]);
+  const [vehicleList, setVehicleList] = useState(vehicles);
   const [search, setSearch] = useState('');
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [storeFilter, setStoreFilter] = useState('All stores');
@@ -43,16 +44,18 @@ export default function VehicleAllocation() {
   const [allocations, setAllocations] = useState({});
   const [notice, setNotice] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [showAddVehicle, setShowAddVehicle] = useState(false);
+  const [newVehicle, setNewVehicle] = useState({ id: '', type: 'Van', store: 'Colombo Central', driver: '', seats: '', capacityKg: '' });
 
   const filteredRequests = requests.filter((request) =>
     `${request.id} ${request.route}`.toLowerCase().includes(search.toLowerCase()),
   );
-  const filteredVehicles = useMemo(() => vehicles.filter((vehicle) => {
+  const filteredVehicles = useMemo(() => vehicleList.filter((vehicle) => {
     const matchesStore = storeFilter === 'All stores' || vehicle.store === storeFilter;
     const matchesType = typeFilter === 'Vehicle type' || vehicle.type.startsWith(typeFilter);
     const matchesSearch = `${vehicle.id} ${vehicle.type} ${vehicle.driver}`.toLowerCase().includes(vehicleSearch.toLowerCase());
     return matchesStore && matchesType && matchesSearch;
-  }), [storeFilter, typeFilter, vehicleSearch]);
+  }), [storeFilter, typeFilter, vehicleSearch, vehicleList]);
   const currentAllocation = allocations[selectedRequest.id];
   const vehicleIsAllocated = (vehicleId) => Object.values(allocations).some((allocation) => allocation.vehicleId === vehicleId && allocation.requestId !== selectedRequest.id);
 
@@ -66,7 +69,7 @@ export default function VehicleAllocation() {
 
   const selectRequest = (request) => {
     setSelectedRequest(request);
-    setSelectedVehicle(vehicles.find((vehicle) => vehicle.id === allocations[request.id]?.vehicleId) || vehicles[0]);
+    setSelectedVehicle(vehicleList.find((vehicle) => vehicle.id === allocations[request.id]?.vehicleId) || vehicleList[0]);
     setNotice(null);
     setShowDetails(false);
   };
@@ -103,9 +106,40 @@ export default function VehicleAllocation() {
       delete next[selectedRequest.id];
       return next;
     });
-    setSelectedVehicle(vehicles[0]);
+    setSelectedVehicle(vehicleList[0]);
     setNotice({ type: 'success', text: 'Local allocation cancelled. The server was not changed.' });
     setShowDetails(false);
+  };
+
+  const addVehicle = (event) => {
+    event.preventDefault();
+    const id = newVehicle.id.trim();
+    const seats = Number(newVehicle.seats);
+    const capacityKg = Number(newVehicle.capacityKg);
+    if (!id || !newVehicle.driver.trim() || !Number.isInteger(seats) || seats <= 0 || !Number.isFinite(capacityKg) || capacityKg <= 0) {
+      setNotice({ type: 'error', text: 'Vehicle ID, driver, positive seat count, and positive capacity are required.' });
+      return;
+    }
+    if (vehicleList.some((vehicle) => vehicle.id.toLowerCase() === id.toLowerCase())) {
+      setNotice({ type: 'error', text: `Vehicle ${id} already exists.` });
+      return;
+    }
+    const vehicle = {
+      id,
+      type: `${newVehicle.type} · ${seats} seats · ${capacityKg} kg`,
+      store: newVehicle.store,
+      driver: newVehicle.driver.trim(),
+      availability: 'Free all day',
+      seats,
+      capacityKg,
+      state: 'Available',
+      tone: 'available',
+    };
+    setVehicleList((current) => [...current, vehicle]);
+    setSelectedVehicle(vehicle);
+    setNewVehicle({ id: '', type: 'Van', store: 'Colombo Central', driver: '', seats: '', capacityKg: '' });
+    setShowAddVehicle(false);
+    setNotice({ type: 'success', text: `Vehicle ${id} was added locally. No backend vehicle endpoint exists, so it was not saved to the server.` });
   };
 
   return (
@@ -116,10 +150,22 @@ export default function VehicleAllocation() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Vehicle allocation</h1>
           <p className="mt-1 text-sm text-slate-500">Match each booking with an available vehicle and driver.</p>
         </div>
-        <button type="button" className="shrink-0 rounded-lg bg-cyan-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-cyan-800">
-          + Add vehicle
+        <button type="button" onClick={() => { setShowAddVehicle((visible) => !visible); setNotice(null); }} className="shrink-0 rounded-lg bg-cyan-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-cyan-800">
+          {showAddVehicle ? 'Close form' : '+ Add vehicle'}
         </button>
       </div>
+
+      {showAddVehicle && (
+        <form onSubmit={addVehicle} className="mt-5 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          <label className="text-xs font-semibold text-slate-600">Vehicle ID<input required value={newVehicle.id} onChange={(event) => setNewVehicle({ ...newVehicle, id: event.target.value })} placeholder="WP CAB 9001" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal" /></label>
+          <label className="text-xs font-semibold text-slate-600">Vehicle type<select value={newVehicle.type} onChange={(event) => setNewVehicle({ ...newVehicle, type: event.target.value })} className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal"><option>Van</option><option>Truck</option><option>Car</option><option>Pickup</option></select></label>
+          <label className="text-xs font-semibold text-slate-600">Store<select value={newVehicle.store} onChange={(event) => setNewVehicle({ ...newVehicle, store: event.target.value })} className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal"><option>Colombo Central</option><option>Kandy Branch</option><option>Galle Store</option></select></label>
+          <label className="text-xs font-semibold text-slate-600">Driver<input required value={newVehicle.driver} onChange={(event) => setNewVehicle({ ...newVehicle, driver: event.target.value })} placeholder="Driver name" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal" /></label>
+          <label className="text-xs font-semibold text-slate-600">Seats<input required type="number" min="1" value={newVehicle.seats} onChange={(event) => setNewVehicle({ ...newVehicle, seats: event.target.value })} placeholder="8" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal" /></label>
+          <label className="text-xs font-semibold text-slate-600">Capacity (kg)<input required type="number" min="1" value={newVehicle.capacityKg} onChange={(event) => setNewVehicle({ ...newVehicle, capacityKg: event.target.value })} placeholder="450" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal" /></label>
+          <button type="submit" className="rounded-md bg-cyan-950 px-3 py-2 text-sm font-bold text-white sm:col-span-2 lg:col-span-2">Add vehicle</button>
+        </form>
+      )}
 
       <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Vehicle allocation summary">
         {summaryCards.map(({ label, value, note, tone }) => (

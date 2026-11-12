@@ -1,7 +1,7 @@
 const navigation = [
   { label: 'Overview', icon: '⌂' },
   { label: 'Bookings', icon: '▣' },
-  { label: 'Trip management', icon: '↔' },
+  { label: 'Trip planning', icon: '↔' },
   { label: 'Vehicle allocation', icon: '▤' },
   { label: 'Live tracking', icon: '◉' },
   { label: 'Reports', icon: '▥' },
