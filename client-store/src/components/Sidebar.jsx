@@ -5,10 +5,13 @@ import {
   HiOutlineClipboardDocumentCheck,
   HiOutlineCalendarDays,
   HiOutlineArrowPathRoundedSquare,
+  HiOutlineUser,
+  HiOutlineArrowRightOnRectangle,
   HiOutlineBars3,
   HiOutlineXMark,
 } from 'react-icons/hi2';
 import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 
 const navigation = [
   { name: 'Store Dashboard', href: '/dashboard', icon: HiOutlineHome, disabled: true },
@@ -21,16 +24,23 @@ const navigation = [
 export default function Sidebar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const isActive = (item) => {
     if (item.activeMatch) {
       if (item.activeMatch === '/bookings/status') {
-        return location.pathname === '/bookings/status' || location.pathname === '/' || location.pathname.startsWith('/bookings') && !location.pathname.includes('/create');
+        return (
+          location.pathname === '/bookings/status' ||
+          location.pathname === '/' ||
+          (location.pathname.startsWith('/bookings') && !location.pathname.includes('/create'))
+        );
       }
       return location.pathname.startsWith(item.activeMatch);
     }
     return false;
   };
+
+  const isProfileActive = location.pathname.startsWith('/profile');
 
   const navContent = (
     <div className="flex flex-col h-full bg-[#0F2B34] text-white">
@@ -55,15 +65,19 @@ export default function Sidebar() {
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
-              <span className="text-xs font-bold text-white">Colombo Central</span>
+              <span className="text-xs font-bold text-white">
+                {user?.store ? user.store.replace(' Store', '') : 'Colombo Central'}
+              </span>
             </div>
-            <p className="text-[10px] text-gray-400 pl-4 mt-0.5">Main Logistics Hub</p>
+            <p className="text-[10px] text-gray-400 pl-4 mt-0.5">
+              {user?.storeHub || 'Main Logistics Hub'}
+            </p>
           </div>
         </div>
       </div>
 
       {/* Nav links */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navigation.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
@@ -80,7 +94,7 @@ export default function Sidebar() {
                   <span>{item.name}</span>
                 </div>
                 <span className="text-[9px] bg-white/5 px-1.5 py-0.5 rounded text-gray-400/60 font-mono">
-                  Sprint 2
+                  Sprint 3
                 </span>
               </div>
             );
@@ -102,18 +116,48 @@ export default function Sidebar() {
             </Link>
           );
         })}
+
+        {/* User Profile nav link */}
+        <Link
+          to="/profile"
+          onClick={() => setMobileOpen(false)}
+          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+            isProfileActive
+              ? 'bg-[#183F4C] text-teal-300 font-semibold shadow-inner border-l-4 border-teal-400 pl-2'
+              : 'text-gray-300 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <HiOutlineUser className={`w-4 h-4 ${isProfileActive ? 'text-teal-300' : 'text-gray-400'}`} />
+          <span>User Profile & Settings</span>
+        </Link>
       </nav>
 
-      {/* Bottom User Profile */}
-      <div className="p-4 border-t border-white/10 bg-[#0C242C]">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#1E4E5A] border border-teal-400/30 flex items-center justify-center text-xs font-bold text-white">
-            YW
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-white truncate">Yasith Wijesinghe</p>
-            <p className="text-[10px] text-teal-400/80 truncate">Store Manager</p>
-          </div>
+      {/* Bottom User Profile with Quick Access */}
+      <div className="p-3.5 border-t border-white/10 bg-[#0C242C]">
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to="/profile"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90 transition p-1 rounded-lg hover:bg-white/5"
+            title="View & Edit Profile"
+          >
+            <div className="w-9 h-9 rounded-full bg-[#1E4E5A] border border-teal-400/30 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+              {user?.avatarInitials || 'YW'}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-white truncate">{user?.name || 'Yasith'}</p>
+              <p className="text-[10px] text-teal-400/80 truncate">{user?.role || 'Store Manager'}</p>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign Out"
+            className="p-2 text-gray-400 hover:text-red-400 hover:bg-white/5 rounded-lg transition"
+          >
+            <HiOutlineArrowRightOnRectangle className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>

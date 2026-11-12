@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useBookings, STORES, TIME_SLOTS } from '../context/BookingContext';
+import { useAuth } from '../context/AuthContext';
 import {
   HiOutlineCheck,
   HiOutlinePlus,
@@ -13,9 +14,10 @@ import {
 export default function BookingForm({ booking = null, isEdit = false }) {
   const navigate = useNavigate();
   const { createBooking, updateBooking } = useBookings();
+  const { user } = useAuth();
 
   // Form State
-  const [origin, setOrigin] = useState('Colombo Central Store');
+  const [origin, setOrigin] = useState(user?.store || 'Colombo Central Store');
   const [destination, setDestination] = useState('Kandy Branch Store');
   const [date, setDate] = useState('2026-11-05');
   const [timeOfDay, setTimeOfDay] = useState('Morning (8 AM - 12 PM)');
@@ -92,6 +94,7 @@ export default function BookingForm({ booking = null, isEdit = false }) {
       timeOfDay,
       slot: selectedSlot,
       notes,
+      requestedBy: user?.name || 'Yasith Wijesinghe',
       items: items.map((i) => ({
         name: i.name,
         quantity: Number(i.quantity),

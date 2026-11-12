@@ -33,6 +33,29 @@ api.interceptors.response.use(
   }
 );
 
+// ─── Auth API ────────────────────────────────────────────────
+
+export const authAPI = {
+  // Login with credentials & assigned store
+  login: (credentials) => api.post('/auth/login', credentials),
+
+  // Get current authenticated user details
+  getCurrentUser: () => api.get('/auth/me'),
+
+  // Logout
+  logout: () => api.post('/auth/logout'),
+};
+
+// ─── User Profile API ────────────────────────────────────────
+
+export const userAPI = {
+  // Update personal details & preferences
+  updateProfile: (data) => api.put('/users/profile', data),
+
+  // Change account password
+  changePassword: (data) => api.put('/users/change-password', data),
+};
+
 // ─── Booking API ─────────────────────────────────────────────
 
 export const bookingAPI = {

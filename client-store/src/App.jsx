@@ -1,31 +1,51 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { BookingProvider } from './context/BookingContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
+import Login from './pages/Login';
+import UserProfile from './pages/UserProfile';
 import BookingStatus from './pages/BookingStatus';
 import CreateBooking from './pages/CreateBooking';
 import EditBooking from './pages/EditBooking';
 
 function App() {
   return (
-    <BookingProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            {/* Redirect root to Booking Status */}
-            <Route index element={<Navigate to="/bookings/status" replace />} />
+    <AuthProvider>
+      <BookingProvider>
+        <Router>
+          <Routes>
+            {/* Public Authentication Route */}
+            <Route path="/login" element={<Login />} />
 
-            {/* Sprint 1 Routes: Create, Edit, Status */}
-            <Route path="bookings/status" element={<BookingStatus />} />
-            <Route path="bookings/create" element={<CreateBooking />} />
-            <Route path="bookings/:id/edit" element={<EditBooking />} />
+            {/* Protected Store Workspace Routes */}
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Layout />
+                </ProtectedRoute>
+              }
+            >
+              {/* Default redirect to Booking Status */}
+              <Route index element={<Navigate to="/bookings/status" replace />} />
 
-            {/* Fallback routes */}
-            <Route path="bookings" element={<Navigate to="/bookings/status" replace />} />
-            <Route path="*" element={<Navigate to="/bookings/status" replace />} />
-          </Route>
-        </Routes>
-      </Router>
-    </BookingProvider>
+              {/* Booking Management Routes */}
+              <Route path="bookings/status" element={<BookingStatus />} />
+              <Route path="bookings/create" element={<CreateBooking />} />
+              <Route path="bookings/:id/edit" element={<EditBooking />} />
+
+              {/* Sprint 2: User Profile Route */}
+              <Route path="profile" element={<UserProfile />} />
+
+              {/* Fallback routes */}
+              <Route path="bookings" element={<Navigate to="/bookings/status" replace />} />
+              <Route path="*" element={<Navigate to="/bookings/status" replace />} />
+            </Route>
+          </Routes>
+        </Router>
+      </BookingProvider>
+    </AuthProvider>
   );
 }
 
