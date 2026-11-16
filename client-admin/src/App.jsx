@@ -8,22 +8,20 @@ import CapacityDashboard from "./pages/vehicleCapacity/CapacityDashboard";
 import BookingStatus from "./pages/booking/BookingStatus";
 import BookingHistory from "./pages/booking/BookingHistory";
 
+import VehicleOperations from "./VehicleOperations";
+
 export default function App() {
   return (
     <Routes>
-      {/* Home */}
       <Route path="/" element={<Home />} />
 
-      {/* Login */}
       <Route path="/login" element={<Login />} />
 
-      {/* Vehicle Capacity Management */}
       <Route
         path="/vehicleCapacity"
         element={<CapacityDashboard />}
       />
 
-      {/* Booking Management */}
       <Route
         path="/bookings/status"
         element={<BookingStatus />}
@@ -34,7 +32,11 @@ export default function App() {
         element={<BookingHistory />}
       />
 
-      {/* Default Route */}
+      <Route
+        path="/vehicle-operations"
+        element={<VehicleOperations />}
+      />
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
