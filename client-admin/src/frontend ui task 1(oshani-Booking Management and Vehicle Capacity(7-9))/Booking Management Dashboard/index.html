@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Management Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div>
+                <div class="logo-box">
+                    <div class="logo">M</div>
+                    <div>
+                        <h3>Smart Fleet and Store</h3>
+                        <p>STORE OPERATIONS</p>
+                    </div>
+                </div>
+
+                <p class="menu-title">WORKSPACE</p>
+                <ul class="menu">
+                    <li onclick="showPage('dashboard')">○ Overview</li>
+                    <li class="active" onclick="showPage('dashboard')">○ Bookings</li>
+                    <li onclick="showPage('details')">○ Trip planning</li>
+                    <li onclick="openAssignModal()">○ Vehicle allocation</li>
+                    <li onclick="showPage('status')">○ Live tracking</li>
+                    <li>○ Reports</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="stores">
+                    <p class="menu-title">YOUR STORES</p>
+                    <div class="store-item">
+                        <span><b class="green-dot">●</b> Colombo Central</span>
+                        <span>08</span>
+                    </div>
+                    <div class="store-item">
+                        <span><b class="green-dot">●</b> Kandy Branch</span>
+                        <span>05</span>
+                    </div>
+                    <div class="store-item">
+                        <span><b class="orange-dot">●</b> Galle Store</span>
+                        <span>03</span>
+                    </div>
+                </div>
+
+                <div class="user-box">
+                    <div class="user-icon">OS</div>
+                    <div>
+                        <h4>Oshani</h4>
+                        <p>Transport coordinator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Section -->
+        <div class="main">
+
+            <!-- Top Navbar -->
+            <div class="topbar">
+                <h3>Transport Operations</h3>
+                <div class="topbar-right">
+                    <input type="text" placeholder="🔍 Search anything..." class="top-search">
+                    <span class="bell">🔔</span>
+                    <div class="profile-circle">OS</div>
+                </div>
+            </div>
+
+            <!-- Page 1: Booking Management Dashboard -->
+            <div id="dashboardPage" class="content">
+
+                <div class="header-row">
+                    <div>
+                        <p class="small-text">OPERATIONS / BOOKINGS</p>
+                        <h1>Booking Management</h1>
+                        <p class="sub-text">Review requests, track approval status and keep every store in sync.</p>
+                    </div>
+                    <button class="new-btn" onclick="openNewBookingModal()">+ New booking</button>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="cards">
+                    <div class="card active-card" id="cardAll" onclick="filterDashboardTable('all', 'cardAll')">
+                        <p>TOTAL BOOKINGS</p>
+                        <div class="card-num">
+                            <h2 id="totalCount">18</h2>
+                            <span class="green-text">↑ 12% today</span>
+                        </div>
+                    </div>
+
+                    <div class="card" id="cardPending" onclick="filterDashboardTable('Pending', 'cardPending')">
+                        <p>AWAITING APPROVAL</p>
+                        <div class="card-num">
+                            <h2>04</h2>
+                            <span class="orange-text">Needs review</span>
+                        </div>
+                    </div>
+
+                    <div class="card" id="cardConfirmed" onclick="filterDashboardTable('Confirmed', 'cardConfirmed')">
+                        <p>CONFIRMED</p>
+                        <div class="card-num">
+                            <h2>11</h2>
+                            <span class="blue-text">Ready to dispatch</span>
+                        </div>
+                    </div>
+
+                    <div class="card" id="cardNeeded" onclick="filterDashboardTable('Needs vehicle', 'cardNeeded')">
+                        <p>UNASSIGNED</p>
+                        <div class="card-num">
+                            <h2>03</h2>
+                            <span class="red-text">Vehicles needed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Bookings Table -->
+                <div class="table-box">
+                    <div class="table-top">
+                        <div>
+                            <h2>All bookings</h2>
+                            <p class="sub-text">18 requests across Colombo Central, Kandy and Galle</p>
+                        </div>
+
+                        <div class="table-actions">
+                            <input type="text" id="searchBox" onkeyup="searchDashboardTable()" placeholder="🔍 Search ID, route, requester">
+                            <button class="gray-btn" id="filterBtn" onclick="cycleDashboardFilter()">Filters +</button>
+                            <button class="gray-btn" onclick="showPage('status')">This week +</button>
+                        </div>
+                    </div>
+
+                    <table id="bookingTable">
+                        <thead>
+                            <tr>
+                                <th>BOOKING / ROUTE</th>
+                                <th>STORE</th>
+                                <th>REQUESTED BY</th>
+                                <th>PICKUP</th>
+                                <th>VEHICLE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTableBody">
+                            <tr onclick="openBooking('BK-1048', 'Colombo Central', 'Kandy Branch', 'N. Perera', 'Today . 08:30 AM', 'WP CAB 4821', 'Confirmed')">
+                                <td><b class="b-id">BK-1048</b><br><span class="route-text">Colombo - Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>N. Perera</td>
+                                <td>Today, 08:30</td>
+                                <td>WP CAB 4821</td>
+                                <td><span class="status confirmed">● Confirmed</span></td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1048', 'Colombo Central', 'Kandy Branch', 'N. Perera', 'Today . 08:30 AM', 'WP CAB 4821', 'Pending')">
+                                <td><b class="b-id">BK-1048</b><br><span class="route-text">Colombo - Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>N. Perera</td>
+                                <td>Today, 08:30</td>
+                                <td>WP CAB 4821</td>
+                                <td><span class="status pending">● Pending</span></td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1048', 'Colombo Central', 'Kandy Branch', 'N. Perera', 'Today . 08:30 AM', 'WP CAB 4821', 'In transit')">
+                                <td><b class="b-id">BK-1048</b><br><span class="route-text">Colombo - Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>N. Perera</td>
+                                <td>Today, 08:30</td>
+                                <td>WP CAB 4821</td>
+                                <td><span class="status transit">● In transit</span></td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1048', 'Colombo Central', 'Kandy Branch', 'N. Perera', 'Today . 08:30 AM', 'WP CAB 4821', 'Needs vehicle')">
+                                <td><b class="b-id">BK-1048</b><br><span class="route-text">Colombo - Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>N. Perera</td>
+                                <td>Today, 08:30</td>
+                                <td>WP CAB 4821</td>
+                                <td><span class="status needed">● Needs vehicle</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="table-bottom">
+                        <span>Showing 1-4 of 18 bookings</span>
+                        <b class="next-page" onclick="showPage('status')">1 →</b>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Page 2: Booking Status & Tracking (Booking List) -->
+            <div id="statusPage" class="content" style="display: none;">
+
+                <div class="header-row">
+                    <div>
+                        <p class="small-text">OPERATIONS / <b>BOOKINGS</b></p>
+                        <h1>Booking Status & Tracking</h1>
+                        <p class="sub-text">Track your transportation requests and check vehicle status.</p>
+                    </div>
+                    <button class="new-btn" onclick="openNewBookingModal()">+ New booking</button>
+                </div>
+
+                <!-- Status Cards -->
+                <div class="cards">
+                    <div class="card" onclick="filterStatusTable('all')">
+                        <p>TOTAL BOOKINGS</p>
+                        <div class="card-num">
+                            <h2>14</h2>
+                            <span class="green-text">↑ 12% today</span>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="filterStatusTable('Waiting for Approval')">
+                        <p>WAITING FOR APPROVAL</p>
+                        <div class="card-num">
+                            <h2>3</h2>
+                            <span class="orange-text">Needs review</span>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="filterStatusTable('Confirmed')">
+                        <p>CONFIRMED & READY</p>
+                        <div class="card-num">
+                            <h2>7</h2>
+                            <span class="sub-text">Ready to dispatch</span>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="filterStatusTable('On the Way')">
+                        <p>ON THE WAY</p>
+                        <div class="card-num">
+                            <h2>4</h2>
+                            <span class="blue-text">Active in transit</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking List Table -->
+                <div class="white-table-box">
+                    <div class="table-top">
+                        <div>
+                            <h2>All bookings</h2>
+                            <p class="sub-text">14 requests across Colombo Central, Kandy and Galle</p>
+                        </div>
+
+                        <div class="table-actions">
+                            <input type="text" id="statusSearchBox" class="light-search" onkeyup="searchStatusTable()" placeholder="🔍 Search booking ID or store...">
+                            <button class="outline-btn" onclick="filterStatusTable('all')">Status ▾</button>
+                            <button class="outline-btn">This week ▾</button>
+                        </div>
+                    </div>
+
+                    <table class="clean-table" id="statusBookingTable">
+                        <thead>
+                            <tr>
+                                <th>BOOKING / ROUTE</th>
+                                <th>DESTINATION STORE</th>
+                                <th>REQUESTED BY</th>
+                                <th>SCHEDULED TIME</th>
+                                <th>VEHICLE</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr onclick="openBooking('BK-1048', 'Colombo Central', 'Kandy Branch', 'N. Perera', 'Today . 08:30 AM', 'WP CAB 4821', 'Confirmed')">
+                                <td><b class="b-id">BK-1048</b><br><span class="route-text">Colombo → Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>N. Perera</td>
+                                <td>Today, 08:30</td>
+                                <td><b>WP CAB<br>4821</b></td>
+                                <td><span class="status confirmed">● Confirmed</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1047', 'Galle Store', 'Colombo Central', 'M. Fernando', 'Today . 09:15 AM', 'Not assigned', 'Pending')">
+                                <td><b class="b-id">BK-1047</b><br><span class="route-text">Galle → Colombo</span></td>
+                                <td>Galle Store</td>
+                                <td>M. Fernando</td>
+                                <td>Today, 09:15</td>
+                                <td><span class="not-assigned-orange">Not<br>assigned</span></td>
+                                <td><span class="status pending">● Waiting for Approval</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1046', 'Kandy Branch', 'Colombo Central', 'A. Jayasinghe', 'Today . 10:00 AM', 'WP CAA 1942', 'In transit')">
+                                <td><b class="b-id">BK-1046</b><br><span class="route-text">Kandy → Colombo</span></td>
+                                <td>Kandy Branch</td>
+                                <td>A. Jayasinghe</td>
+                                <td>Today, 10:00</td>
+                                <td><b>WP CAA<br>1942</b></td>
+                                <td><span class="status transit">● On the Way</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1045', 'Colombo Central', 'Galle Store', 'D. Wijesinghe', 'Today . 11:30 AM', 'Not assigned', 'Needs vehicle')">
+                                <td><b class="b-id">BK-1045</b><br><span class="route-text">Colombo → Galle</span></td>
+                                <td>Colombo Central</td>
+                                <td>D. Wijesinghe</td>
+                                <td>Today, 11:30</td>
+                                <td><span class="not-assigned-red">Not<br>assigned</span></td>
+                                <td><span class="status needed">● Needs Vehicle</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1044', 'Galle Store', 'Kandy Branch', 'K. De Silva', 'Today . 01:00 PM', 'WP CBF 5602', 'Confirmed')">
+                                <td><b class="b-id">BK-1044</b><br><span class="route-text">Galle → Kandy</span></td>
+                                <td>Galle Store</td>
+                                <td>K. De Silva</td>
+                                <td>Today, 13:00</td>
+                                <td><b>WP CBF<br>5602</b></td>
+                                <td><span class="status confirmed">● Confirmed</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1043', 'Kandy Branch', 'Galle Store', 'T. Peris', 'Today . 02:15 PM', 'WP CAB 1820', 'Confirmed')">
+                                <td><b class="b-id">BK-1043</b><br><span class="route-text">Kandy → Galle</span></td>
+                                <td>Kandy Branch</td>
+                                <td>T. Peris</td>
+                                <td>Today, 14:15</td>
+                                <td><b>WP CAB<br>1820</b></td>
+                                <td><span class="status confirmed">● Confirmed</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+
+                            <tr onclick="openBooking('BK-1042', 'Colombo Central', 'Kandy Branch', 'R. Senanayake', 'Today . 03:00 PM', 'Not assigned', 'Pending')">
+                                <td><b class="b-id">BK-1042</b><br><span class="route-text">Colombo → Kandy</span></td>
+                                <td>Colombo Central</td>
+                                <td>R. Senanayake</td>
+                                <td>Today, 15:00</td>
+                                <td><span class="not-assigned-orange">Not<br>assigned</span></td>
+                                <td><span class="status pending">● Waiting for Approval</span></td>
+                                <td class="dots-cell">•••</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="table-bottom">
+                        <span>Showing 1–7 of 14 bookings</span>
+                        <div class="pagination">
+                            <span onclick="showPage('dashboard')">‹</span>
+                            <b class="page-active">1</b>
+                            <span onclick="showPage('details')">2</span>
+                            <span onclick="showPage('details')">›</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Trip Update Card -->
+                <div class="live-trip-card">
+                    <div class="live-trip-top">
+                        <div>
+                            <p class="live-label">● LIVE TRIP UPDATE</p>
+                            <h3>Current Trip Location</h3>
+                        </div>
+                        <span class="trip-id-text">Trip ID: <b>BK-1046</b></span>
+                    </div>
+
+                    <div class="trip-message-box">
+                        Vehicle <b>WP CAA 1942</b> is on the way to <b>Colombo</b>. Expected arrival: <b class="green-eta">02:15 PM.</b>
+                    </div>
+
+                    <div class="progress-wrapper">
+                        <div class="progress-line-bg">
+                            <div class="progress-line-fill"></div>
+                            <div class="stop-dot left-stop"></div>
+                            <div class="truck-badge">🚚</div>
+                            <div class="stop-dot right-stop"></div>
+                        </div>
+                        <div class="progress-labels">
+                            <span>Kandy (Origin)</span>
+                            <b class="current-stop-label">Near Warakapola</b>
+                            <span>Colombo Central</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Page 3: Booking Details -->
+            <div id="detailsPage" class="content" style="display: none;">
+
+                <div class="header-row">
+                    <div>
+                        <p class="small-text">OPERATIONS / BOOKINGS / <span id="bIdTop">BK-1048</span></p>
+                        <h1>Booking Details</h1>
+                        <p class="sub-text">Review requests, confirm the route and assign the right transport.</p>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="edit-btn" onclick="openEditModal()">Edit booking</button>
+                        <button class="new-btn" onclick="openAssignModal()">Assign vehicle</button>
+                    </div>
+                </div>
+
+                <div class="back-row">
+                    <span class="back-link" onclick="showPage('dashboard')">← Back to bookings</span>
+                    <span id="detailStatus" class="status confirmed">● Confirmed</span>
+                </div>
+
+                <div class="details-layout">
+
+                    <!-- Left Column -->
+                    <div class="left-col">
+
+                        <div class="gray-card">
+                            <p id="bIdCard" class="sub-text">BK-1048</p>
+                            <h2 id="detailRoute" class="route-title">Colombo Central → Kandy Branch</h2>
+                            <p class="sub-text">Store goods transfer . Requested by <span id="detailReqTop">N. Perera</span></p>
+
+                            <div class="info-row">
+                                <div>
+                                    <p class="label">PICKUP</p>
+                                    <b id="detailPickup">Today . 08:30 AM</b>
+                                </div>
+                                <div>
+                                    <p class="label">DESTINATION</p>
+                                    <b id="detailDest">Kandy Branch</b>
+                                </div>
+                                <div>
+                                    <p class="label">CARGO LOAD</p>
+                                    <b>450 kg (8 boxes)</b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gray-card">
+                            <h3>Route and trip plan</h3>
+                            <p class="sub-text">Estimated travel time 3h 15m . 116 km</p>
+
+                            <div class="map-outer">
+                                <div class="map-box">
+                                    <svg width="100%" height="84" viewBox="0 0 500 84" preserveAspectRatio="none">
+                                        <path d="M 18 58 C 110 18, 160 58, 245 28 C 330 2, 385 78, 482 28" fill="none" stroke="#4d9b86" stroke-width="2.2" stroke-dasharray="5,5" />
+                                        <circle cx="18" cy="58" r="5" fill="#1c7c54" />
+                                        <circle cx="482" cy="28" r="5" fill="#f59e0b" />
+                                    </svg>
+                                    <span id="mapOrigin" class="colombo-label">Colombo</span>
+                                    <span id="mapDest" class="kandy-label">Kandy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gray-card">
+                            <h3>Request information</h3>
+
+                            <div class="req-grid">
+                                <div>
+                                    <p class="label">REQUESTED BY</p>
+                                    <b id="detailReqBy">N. Perera</b>
+                                    <p class="sub-text">Store manager . <span id="detailStore">Colombo Central</span></p>
+                                    <p class="sub-text">Created 03 Nov, 4:42 PM</p>
+                                </div>
+
+                                <div>
+                                    <p class="label">CARGO / NOTES</p>
+                                    <b id="detailCargoBox">8 sealed supply boxes</b>
+                                    <p class="sub-text">Fragile items . Keep upright</p>
+                                    <p class="sub-text">Last updated today, 7:15 AM</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="right-col">
+
+                        <div class="gray-card">
+                            <h3>Assigned transport</h3>
+
+                            <div class="vehicle-top">
+                                <p class="label">VEHICLE</p>
+                                <span class="status confirmed">● Ready</span>
+                            </div>
+
+                            <b id="detailVehicle" class="vehicle-num">WP CAB 4821</b>
+                            <p class="sub-text">Cargo Van . 1,200 kg capacity . Colombo Central</p>
+
+                            <div class="driver-section">
+                                <p class="label">DRIVER</p>
+                                <b id="detailDriver">S. Kumara</b>
+                                <p class="sub-text">Available . 4.8 ★</p>
+                            </div>
+                        </div>
+
+                        <div class="gray-card">
+                            <h3>Booking timeline</h3>
+
+                            <div class="time-item">
+                                <div>
+                                    <b>Request submitted</b>
+                                    <p class="sub-text">N. Perera - Colombo Central</p>
+                                </div>
+                                <span>7:15 AM</span>
+                            </div>
+
+                            <div class="time-item">
+                                <b>Vehicle and driver assigned</b>
+                                <span>7:32 AM</span>
+                            </div>
+
+                            <div class="time-item">
+                                <b>Trip starts at 8:30 AM</b>
+                                <span class="upcoming">Upcoming</span>
+                            </div>
+                        </div>
+
+                        <div class="note-box">
+                            <h3>Dispatcher note</h3>
+                            <p id="noteText">Driver confirmed the pickup. Keep the cargo secured during the hill route.</p>
+                            <span class="add-note" onclick="addNote()">+ Add a note</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- New Booking Popup Modal -->
+    <div id="newBookingModal" class="modal-bg" style="display: none;">
+        <div class="modal-card">
+            <h3>Create Goods Transport Booking</h3>
+            <p class="sub-text">Request store-to-store cargo & stock delivery</p>
+
+            <label class="form-label">Pickup Store</label>
+            <select id="newOrigin" class="form-input">
+                <option value="Colombo Central">Colombo Central</option>
+                <option value="Kandy Branch">Kandy Branch</option>
+                <option value="Galle Store">Galle Store</option>
+            </select>
+
+            <label class="form-label">Destination Store</label>
+            <select id="newDest" class="form-input">
+                <option value="Kandy Branch">Kandy Branch</option>
+                <option value="Galle Store">Galle Store</option>
+                <option value="Colombo Central">Colombo Central</option>
+            </select>
+
+            <label class="form-label">Requested By (Store Manager)</label>
+            <input type="text" id="newReqBy" class="form-input" placeholder="e.g. N. Perera">
+
+            <label class="form-label">Pickup Time</label>
+            <input type="text" id="newPickup" class="form-input" placeholder="e.g. Today, 09:30">
+
+            <div class="modal-actions">
+                <button class="edit-btn" onclick="closeModals()">Cancel</button>
+                <button class="new-btn" onclick="saveNewBooking()">Save booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Vehicle Popup Modal -->
+    <div id="assignModal" class="modal-bg" style="display: none;">
+        <div class="modal-card">
+            <h3>Assign Cargo Vehicle & Driver</h3>
+            <p class="sub-text">Select fleet vehicle based on cargo capacity</p>
+
+            <label class="form-label">Select Fleet Vehicle</label>
+            <select id="selectVehicle" class="form-input">
+                <option value="WP CAB 4821">WP CAB 4821 (Cargo Van - 1,200 kg)</option>
+                <option value="WP DAC 9920">WP DAC 9920 (Delivery Lorry - 3,000 kg)</option>
+                <option value="CP NB 3314">CP NB 3314 (Closed Box Truck - 2,000 kg)</option>
+                <option value="SP ND 7740">SP ND 7740 (Mini Cargo Truck - 1,000 kg)</option>
+            </select>
+
+            <label class="form-label">Select Driver</label>
+            <select id="selectDriver" class="form-input">
+                <option value="S. Kumara">S. Kumara (4.8 ★)</option>
+                <option value="M. Perera">M. Perera (4.9 ★)</option>
+                <option value="K. Silva">K. Silva (4.7 ★)</option>
+            </select>
+
+            <div class="modal-actions">
+                <button class="edit-btn" onclick="closeModals()">Cancel</button>
+                <button class="new-btn" onclick="saveAssignedVehicle()">Confirm assignment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Booking Popup Modal -->
+    <div id="editBookingModal" class="modal-bg" style="display: none;">
+        <div class="modal-card">
+            <h3>Edit Booking Details</h3>
+            <p class="sub-text">Update route, pickup time or cargo notes</p>
+
+            <label class="form-label">Destination Store</label>
+            <select id="editDest" class="form-input">
+                <option value="Kandy Branch">Kandy Branch</option>
+                <option value="Colombo Central">Colombo Central</option>
+                <option value="Galle Store">Galle Store</option>
+            </select>
+
+            <label class="form-label">Pickup Time</label>
+            <input type="text" id="editPickupInput" class="form-input" value="Today . 08:30 AM">
+
+            <label class="form-label">Requested By</label>
+            <input type="text" id="editReqInput" class="form-input" value="N. Perera">
+
+            <label class="form-label">Cargo / Notes</label>
+            <input type="text" id="editCargoInput" class="form-input" value="8 sealed supply boxes">
+
+            <div class="modal-actions">
+                <button class="edit-btn" onclick="closeModals()">Cancel</button>
+                <button class="new-btn" onclick="saveEditedBooking()">Save changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
