@@ -1,0 +1,572 @@
+/* =========================================================
+   Styles for the Booking pages (Oshani)
+   All class names start with "bk-" so they do not
+   clash with the other pages in the app.
+   Look and colours come from my Sprint 1 design
+   (dark teal #153538, grey table box, pill table header).
+   ========================================================= */
+
+/* ---------- Page ---------- */
+.bk-page {
+  padding: 28px 34px;
+  color: #0f172a;
+}
+
+.bk-page h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.bk-page h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.bk-page h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.bk-small-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.bk-sub-text {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.bk-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  margin-top: 12px;
+}
+
+.bk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 20px;
+}
+
+.bk-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Text colours ---------- */
+.green-text { color: #16a34a; }
+.orange-text { color: #b46924; }
+.blue-text { color: #2563eb; }
+.red-text { color: #d9534f; }
+
+/* ---------- Buttons ---------- */
+.bk-dark-btn,
+.bk-light-btn,
+.bk-orange-btn {
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bk-dark-btn {
+  background-color: #153538;
+  color: white;
+  border: none;
+}
+
+.bk-dark-btn:hover {
+  background-color: #1e464a;
+}
+
+.bk-light-btn {
+  background-color: white;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.bk-light-btn:hover {
+  background-color: #f1f5f9;
+}
+
+.bk-orange-btn {
+  background-color: #f08a3c;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Reject button - red outline so it looks different from Approve */
+.bk-reject-btn {
+  background-color: white;
+  color: #c04237;
+  border: 1px solid #c04237;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bk-reject-btn:hover {
+  background-color: #f9e2e0;
+}
+
+/* Approve and Reject buttons side by side */
+.bk-action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.bk-link-btn {
+  background: none;
+  border: none;
+  color: #153538;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* ---------- Summary cards ---------- */
+.bk-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.bk-card {
+  background-color: white;
+  border: 1px solid #eef2f6;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+
+.bk-card:hover {
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+}
+
+.bk-card.active {
+  border: 1.5px solid #153538;
+}
+
+.bk-card p {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.bk-card-num {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.bk-card h2 {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.bk-card span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Grey box around the booking table (from my Sprint 1 design) */
+.bk-table-box {
+  background-color: #f4f5f4;
+  padding: 24px 26px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+/* ---------- White boxes ---------- */
+.bk-box {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* ---------- Table ---------- */
+.bk-table-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.bk-table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bk-table-actions input {
+  background-color: white;
+  border: none;
+  border-radius: 22px;
+  padding: 8px 16px;
+  font-size: 12px;
+  width: 220px;
+  outline: none;
+}
+
+.bk-table-actions select {
+  background-color: #e3ebe8;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bk-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 12.5px;
+}
+
+/* Rounded "pill" header row */
+.bk-table th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #334155;
+  background-color: #e4e4e4;
+  padding: 10px 16px;
+}
+
+.bk-table th:first-child {
+  border-radius: 20px 0 0 20px;
+  padding-left: 22px;
+}
+
+.bk-table th:last-child {
+  border-radius: 0 20px 20px 0;
+}
+
+.bk-table td {
+  padding: 14px 16px;
+}
+
+.bk-table td:first-child {
+  border-radius: 10px 0 0 10px;
+  padding-left: 22px;
+}
+
+.bk-table td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+/* Do not break booking IDs and car numbers into two lines */
+.bk-table td b {
+  white-space: nowrap;
+}
+
+.bk-table tbody tr {
+  cursor: pointer;
+}
+
+.bk-table tbody tr:hover td {
+  background-color: #ffffff;
+}
+
+.bk-table-bottom {
+  margin-top: 12px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bk-route {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bk-empty {
+  text-align: center;
+  color: #64748b;
+  padding: 40px !important;
+}
+
+/* ---------- Status badges ---------- */
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status.confirmed { background-color: #dff3ea; color: #1c7c54; }
+.status.pending { background-color: #faefd9; color: #a36313; }
+.status.in-transit { background-color: #dcebfa; color: #1d5fa7; }
+.status.needs-vehicle { background-color: #f9e2e0; color: #c04237; }
+.status.rejected { background-color: #e9ecef; color: #5b6570; }
+
+/* ---------- Booking module tabs (Sprint 3 integration) ---------- */
+.bk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+
+.bk-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #dfe5e6;
+  background: #ffffff;
+  color: #153538;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bk-tab:hover {
+  border-color: #153538;
+}
+
+.bk-tab-active {
+  background: #153538;
+  border-color: #153538;
+  color: #ffffff;
+}
+
+/* ---------- Booking Activity Log page ---------- */
+/* Action badges (same shape as the status badges) */
+.status.action-created { background-color: #dcebfa; color: #1d5fa7; }
+.status.action-approved { background-color: #dff3ea; color: #1c7c54; }
+.status.action-rejected { background-color: #e9ecef; color: #5b6570; }
+.status.action-vehicle-assigned { background-color: #dcefee; color: #153538; }
+.status.action-edited { background-color: #faefd9; color: #a36313; }
+.status.action-note-added { background-color: #efe7f8; color: #6b3fa0; }
+
+/* Keep the time on one line */
+.bk-nowrap {
+  white-space: nowrap;
+}
+
+/* Small round icon button (the clock that opens the History page) */
+.bk-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: white;
+  color: #153538;
+  cursor: pointer;
+}
+
+.bk-icon-btn:hover {
+  background-color: #f1f5f9;
+}
+
+/* ---------- Live trip box ---------- */
+.bk-live p {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bk-message {
+  background-color: #f8fafc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  margin-bottom: 16px;
+}
+
+.bk-progress {
+  height: 8px;
+  background-color: #e2e8f0;
+  border-radius: 8px;
+}
+
+.bk-progress-fill {
+  width: 55%;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 8px;
+}
+
+.bk-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+/* ---------- Details page ---------- */
+.bk-back-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.bk-back {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.bk-details {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+}
+
+.bk-info-row {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.bk-big {
+  font-size: 18px;
+}
+
+.bk-map {
+  background-color: #eef3f1;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.bk-map-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.bk-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.bk-note-box {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+
+.bk-note-box p {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+/* ---------- Popup forms ---------- */
+.bk-popup-bg {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.bk-popup {
+  background-color: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 420px;
+  max-width: 90%;
+  color: #153538;
+}
+
+.bk-popup label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin: 12px 0 4px;
+}
+
+.bk-popup input,
+.bk-popup select,
+.bk-popup textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+/* Two fields side by side (pickup date + pickup time).
+   On a small phone they go under each other. */
+.bk-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.bk-form-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.bk-popup-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.bk-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ---------- Small screens (phones and tablets) ---------- */
+@media (max-width: 900px) {
+  .bk-page {
+    padding: 16px;
+  }
+
+  .bk-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bk-details {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-box,
+  .bk-table-box {
+    overflow-x: auto;
+  }
+
+  /* Keep the table wide and let it scroll sideways on small screens */
+  .bk-table {
+    min-width: 760px;
+  }
+
+  .bk-table-actions {
+    flex-wrap: wrap;
+  }
+}
