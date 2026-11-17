@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Fleet and Store Operations - Sprint 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="logo-box">
+      <div class="logo-m">M</div>
+      <div>
+        <div class="logo-title">Smart Fleet and Store</div>
+        <div class="logo-sub">STORE OPERATIONS</div>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <a class="menu-item"><span class="ico">▦</span>Dashboard</a>
+
+      <div class="menu-label">ADMINISTRATION</div>
+      <a class="menu-item"><span class="ico">☺</span>User Management</a>
+      <a class="menu-item"><span class="ico">▣</span>Store Management</a>
+      <a class="menu-item"><span class="ico">⛟</span>Vehicle Management</a>
+      <a class="menu-item"><span class="ico">▤</span>Item Management</a>
+
+      <div class="menu-label">TRANSPORTATION</div>
+      <a class="menu-item"><span class="ico">▥</span>Booking Management</a>
+      <a class="menu-item"><span class="ico">✎</span>Trip Planning</a>
+      <a class="menu-item"><span class="ico">▧</span>Vehicle Allocation</a>
+      <a class="menu-item active" id="navTracking" onclick="showPage('tracking')"><span class="ico">◎</span>Live Vehicle Tracking</a>
+
+      <div class="menu-label">REPORTS &amp; MONITORING</div>
+      <a class="menu-item"><span class="ico">▨</span>Reports &amp; Analytics</a>
+      <a class="menu-item" id="navReports" onclick="showPage('reports')"><span class="ico">▤</span>Trip Reports</a>
+      <a class="menu-item"><span class="ico">◔</span>Vehicle Utilization</a>
+      <a class="menu-item"><span class="ico">↺</span>Audit History</a>
+      <a class="menu-item" id="navAlerts" onclick="showPage('alerts')"><span class="ico">♢</span>Notifications &amp; Alerts<span class="menu-badge">3</span></a>
+    </nav>
+
+    <div class="side-profile">
+      <div class="avatar teal">JD</div>
+      <div>
+        <div class="sp-name">John David</div>
+        <div class="sp-role">Administrator</div>
+      </div>
+      <span class="sp-gear">⚙</span>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <span class="hamburger">☰</span>
+      <div class="breadcrumb"><span id="crumbParent">Transportation</span> &nbsp;›&nbsp; <b id="crumbCurrent">Live Vehicle Tracking</b></div>
+      <input class="top-search" type="text" placeholder="Search vehicle, driver or store..." id="topSearch" />
+      <div class="top-right">
+        <span class="bell">🔔<i class="bell-dot"></i></span>
+        <div class="avatar dark">JD</div>
+        <span class="admin-name">System Administrator</span>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- =========================================================
+           PAGE 1 : LIVE VEHICLE TRACKING
+           (Route Visualization + ETA Display + Trip Progress)
+      ========================================================== -->
+      <section class="page active" id="pageTracking">
+
+        <div class="page-head">
+          <div>
+            <h1>Live Vehicle Tracking <span class="live-pill">● LIVE</span></h1>
+            <p class="page-sub">Monitor vehicle locations, active routes, and trip progress in real-time.</p>
+          </div>
+          <div class="head-tools">
+            <span class="last-updated">Last Updated: <b id="lastUpdated">10:24 AM</b></span>
+            <button class="btn-light" onclick="refreshData()">⟳ Refresh</button>
+            <select class="btn-light" id="statusFilter" onchange="filterByStatus(this.value)">
+              <option value="all">All Statuses</option>
+              <option value="Moving">Moving</option>
+              <option value="Stopped">Stopped</option>
+              <option value="Delayed">Delayed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4 summary cards -->
+        <div class="cards4">
+          <div class="stat-card">
+            <div class="sc-label">VEHICLES ON ROAD</div>
+            <div class="sc-value">09 <span class="tag green">Active</span></div>
+            <div class="sc-note">Currently transmitting GPS</div>
+            <div class="sc-icon blue">⛟</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">ON SCHEDULE</div>
+            <div class="sc-value">07 <span class="tag blue">78% Trips</span></div>
+            <div class="sc-note">Operating normal ETA</div>
+            <div class="sc-icon green">✓</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">DELAYED ALERTS</div>
+            <div class="sc-value orange">02 <span class="tag red">+15m late</span></div>
+            <div class="sc-note">Traffic &amp; route congestion</div>
+            <div class="sc-icon amber">!</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">GPS CONNECTION</div>
+            <div class="sc-value">99.8% <span class="tag blue">Stable</span></div>
+            <div class="sc-note">Synced &lt; 3s ago</div>
+            <div class="sc-icon teal">◉</div>
+          </div>
+        </div>
+
+        <!-- Map + vehicle details -->
+        <div class="track-grid">
+
+          <!-- ===== MODULE 1: ROUTE VISUALIZATION ===== -->
+          <div class="card map-card">
+            <div class="card-head">
+              <div class="card-title"><span class="pin-ico">⌖</span> Fleet Route GIS Canvas <small>(Western to Central Provinces)</small></div>
+              <div class="head-tools">
+                <button class="btn-add-route" onclick="openAddRoute()">＋ Add Route</button>
+                <div class="seg">
+                  <button class="seg-btn active" onclick="setMapMode(this)">Map</button>
+                  <button class="seg-btn" onclick="setMapMode(this)">Satellite</button>
+                  <button class="seg-btn" onclick="setMapMode(this)">Traffic</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="map" id="mapBox">
+              <div class="map-inner" id="mapInner">
+                <!-- route lines (drawn with SVG) -->
+                <svg viewBox="0 0 600 300" preserveAspectRatio="none" class="map-svg">
+                  <!-- faint background roads -->
+                  <path d="M0 186 L600 165" class="road" />
+                  <path d="M312 0 L300 300" class="road" />
+
+                  <!-- Each vehicle has its own route (3 layers: glow, remaining dashes, finished solid line) -->
+                  <!-- CAB-1234 : Store A to Store B (green) -->
+                  <g class="route-group green" id="grp-CAB-1234" onclick="selectVehicle('CAB-1234')">
+                    <path class="r-glow" id="glow-CAB-1234" d="M108 36 C240 18, 372 42, 462 105" />
+                    <path class="r-remain" d="M108 36 C240 18, 372 42, 462 105" />
+                    <path class="r-done" id="route-CAB-1234" d="M108 36 C240 18, 372 42, 462 105" />
+                  </g>
+                  <!-- CAB-5678 : Store B to Store C (orange) -->
+                  <g class="route-group orange" id="grp-CAB-5678" onclick="selectVehicle('CAB-5678')">
+                    <path class="r-glow" d="M462 105 C330 186, 192 150, 168 240" />
+                    <path class="r-remain" d="M462 105 C330 186, 192 150, 168 240" />
+                    <path class="r-done" id="route-CAB-5678" d="M462 105 C330 186, 192 150, 168 240" />
+                  </g>
+                  <!-- CAB-9012 : Store C to Store A (red) -->
+                  <g class="route-group red" id="grp-CAB-9012" onclick="selectVehicle('CAB-9012')">
+                    <path class="r-glow" d="M168 240 C270 186, 240 90, 108 36" />
+                    <path class="r-remain" d="M168 240 C270 186, 240 90, 108 36" />
+                    <path class="r-done" id="route-CAB-9012" d="M168 240 C270 186, 240 90, 108 36" />
+                  </g>
+                  <!-- Routes added by the user are drawn here (script.js) -->
+                  <g id="customRouteLayer"></g>
+                  <!-- dashed preview line that follows the mouse while picking the end point -->
+                  <path id="previewLine" class="preview-line" d="" />
+                </svg>
+
+                <!-- Start / end pins of user-added routes -->
+                <div id="customPinLayer"></div>
+
+                <!-- Store pins -->
+                <div class="store-pin" style="left:18%; top:12%;" onclick="alert('Store A (Colombo Central) is online.')">
+                  <span class="store-ico">▣</span>
+                  <span class="store-tag"><b>Store A</b><br>Colombo Central</span>
+                </div>
+                <div class="store-pin" style="left:28%; top:80%;" onclick="alert('Store C (Galle Fort) is online.')">
+                  <span class="store-ico">▣</span>
+                  <span class="store-tag"><b>Store C</b><br>Galle Fort</span>
+                </div>
+                <div class="store-pin" style="left:77%; top:35%;" onclick="alert('Store B (Kandy Hub) is online.')">
+                  <span class="store-ico">▣</span>
+                  <span class="store-tag"><b>Store B</b><br>Kandy Hub</span>
+                </div>
+
+                <!-- Town / checkpoint markers along each route (added by script.js) -->
+                <div id="waypointLayer"></div>
+
+                <!-- Vehicle tags -->
+                <!-- positions are set by script.js (moved along each route by trip progress) -->
+                <div class="veh-tag green" id="tagCAB-1234" onclick="selectVehicle('CAB-1234')">▲ CAB-1234<i class="veh-dot"></i></div>
+                <div class="veh-tag red" id="tagCAB-9012" onclick="selectVehicle('CAB-9012')">▲ CAB-9012<i class="veh-dot"></i></div>
+                <div class="veh-tag orange" id="tagCAB-5678" onclick="selectVehicle('CAB-5678')">▲ CAB-5678<i class="veh-dot"></i></div>
+              </div>
+
+              <!-- Zoom controls -->
+              <div class="zoom-box">
+                <button onclick="zoomMap(1)">+</button>
+                <button onclick="zoomMap(-1)">−</button>
+                <button onclick="zoomMap(0)">⌖</button>
+              </div>
+
+              <!-- Message shown while the user is picking points on the map -->
+              <div class="pick-banner" id="pickBanner">
+                <span class="pick-step" id="pickStep">STEP 1 / 2</span>
+                <span id="pickText">Click on the map to set the START point</span>
+                <button onclick="cancelPicking()">Cancel</button>
+              </div>
+
+              <!-- Status legend -->
+              <div class="legend">
+                <div class="legend-title">STATUS LEGEND</div>
+                <div><i class="ld green"></i>Moving / On Track (07)</div>
+                <div><i class="ld orange"></i>Stopped / Idle (01)</div>
+                <div><i class="ld red"></i>Delayed Route (01)</div>
+                <div><i class="ld grey"></i>Offline (00)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== MODULE 2 + 3: VEHICLE DETAILS, ETA, TRIP PROGRESS ===== -->
+          <div class="card details-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Vehicle Details</div>
+                <div class="card-sub">Live telematics tracking</div>
+              </div>
+              <span class="pill green" id="vdStatus">● Moving</span>
+            </div>
+
+            <div class="truck-img">
+              <div class="truck-ico">⛟</div>
+              <div>HEAVY DUTY 8-TON REFRIGERATOR</div>
+            </div>
+
+            <div class="vd-title">
+              <b id="vdPlate">CAB-1234</b> <span class="gps-live">GPS LIVE</span>
+              <a class="link-green">Diagnostics ›</a>
+            </div>
+            <div class="vd-model" id="vdModel">Mitsubishi Canter • 2022 Series</div>
+
+            <div class="vd-rows">
+              <div class="vd-row"><span>Assigned Driver</span><b id="vdDriver">Kasun Perera</b></div>
+              <div class="vd-row"><span>Driver Contact</span><b id="vdContact">077 123 4567</b></div>
+              <div class="vd-row"><span>Current Location</span><b class="loc-pill" id="vdLocation">Near Store A (Main St)</b></div>
+              <div class="vd-row"><span>Destination</span><b class="blue-text" id="vdDest">Store B (Kandy)</b></div>
+              <div class="vd-row"><span>Trip ID</span><b id="vdTrip">TR001</b></div>
+            </div>
+
+            <!-- ETA Display -->
+            <div class="eta-tiles">
+              <div class="eta-tile"><small>SPEED</small><b id="vdSpeed">45</b> <em>km/h</em></div>
+              <div class="eta-tile"><small>ETA</small><b id="vdEta">10:30 AM</b></div>
+              <div class="eta-tile"><small>REMAINING</small><b id="vdRemain">33</b> <em>km</em></div>
+            </div>
+
+            <!-- Trip Progress -->
+            <div class="progress-block">
+              <div class="pb-top"><span>Trip Progress</span><b id="vdProgressText">65%</b></div>
+              <div class="pb-bar"><div class="pb-fill" id="vdProgressFill" style="width:65%"></div></div>
+              <div class="pb-steps" id="vdSteps">
+                <span class="done">Booked</span><span class="done">Assigned</span><span class="done">Started</span><span class="now">In Transit</span><span>Arrived</span>
+              </div>
+            </div>
+
+            <button class="btn-dark" onclick="openTripModal()">View Full Trip Details →</button>
+          </div>
+        </div>
+
+        <!-- Ongoing trips table -->
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Ongoing Trips &amp; Routes</div>
+              <div class="card-sub">Active assignments currently dispatched across provinces</div>
+            </div>
+            <div class="head-tools">
+              <input class="filter-input" type="text" placeholder="Filter by Vehicle or Driver..." oninput="filterTable(this.value)" />
+              <button class="icon-btn">⇪</button>
+            </div>
+          </div>
+
+          <table class="tbl" id="tripsTable">
+            <thead>
+              <tr><th>TRIP ID</th><th>VEHICLE NUMBER</th><th>DRIVER</th><th>ORIGIN</th><th>DESTINATION</th><th>DEPARTURE TIME</th><th>ESTIMATED ARRIVAL (ETA)</th><th>STATUS</th><th>ACTIONS</th></tr>
+            </thead>
+            <tbody>
+              <tr data-status="Moving" onclick="selectVehicle('CAB-1234')">
+                <td class="trip-id">TR001</td>
+                <td><i class="dot green"></i><b>CAB-1234</b></td>
+                <td>Kasun<br>Perera</td>
+                <td><span class="chip">Store<br>A</span></td>
+                <td><a class="link-blue">Store B</a></td>
+                <td>08:30 AM</td>
+                <td>10:30 AM</td>
+                <td><span class="pill green">✓ Moving / On Track</span></td>
+                <td><button class="act track" onclick="event.stopPropagation(); selectVehicle('CAB-1234')">Track</button></td>
+              </tr>
+              <tr data-status="Stopped" onclick="selectVehicle('CAB-5678')">
+                <td class="trip-id">TR002</td>
+                <td><i class="dot orange"></i><b>CAB-5678</b></td>
+                <td>Nimal Silva</td>
+                <td><span class="chip">Store<br>B</span></td>
+                <td><a class="link-blue">Store C</a></td>
+                <td>09:15 AM</td>
+                <td>11:15 AM</td>
+                <td><span class="pill amber">Stopped / Break</span></td>
+                <td><button class="act view" onclick="event.stopPropagation(); openTripModal('CAB-5678')">View</button></td>
+              </tr>
+              <tr data-status="Delayed" onclick="selectVehicle('CAB-9012')">
+                <td class="trip-id">TR003</td>
+                <td><i class="dot red"></i><b>CAB-9012</b></td>
+                <td>Amal Fernando</td>
+                <td><span class="chip">Store<br>C</span></td>
+                <td><a class="link-blue">Store A</a></td>
+                <td>10:00 AM</td>
+                <td>12:00 PM</td>
+                <td><span class="pill red">⚠ Delayed (+20m)</span></td>
+                <td><button class="act resolve" onclick="event.stopPropagation(); openTripModal('CAB-9012')">Resolve</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="tbl-foot">
+            <span>Showing <b>1 to 3</b> of <b>9</b> active trips</span>
+            <div class="pager"><button>Previous</button><button class="on">1</button><button>2</button><button>3</button><button>Next</button></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           PAGE 2 : TRIP REPORTS
+      ========================================================== -->
+      <section class="page" id="pageReports">
+        <div class="page-head">
+          <div>
+            <h1>Trip Reports</h1>
+            <p class="page-sub">Review trip history, monitor performance and export transportation records.</p>
+          </div>
+          <div class="head-tools">
+            <button class="btn-light" onclick="alert('Exporting PDF...')">Export PDF</button>
+            <button class="btn-dark small" onclick="alert('Exporting Excel...')">Export Excel</button>
+          </div>
+        </div>
+
+        <div class="date-bar">
+          <span>📅 &nbsp;<b>01 Nov 2026 – 30 Nov 2026</b> &nbsp; Showing transportation activity across Store A, Store B and Store C</span>
+          <span class="sys-ok">● System synced 2 min ago</span>
+        </div>
+
+        <div class="cards5">
+          <div class="stat-card"><div class="sc-label">TOTAL TRIPS</div><div class="sc-value">1,248</div><div class="sc-note"><b class="green-text">↗ +12.8%</b> vs previous period</div><div class="sc-icon blue small">⛟</div></div>
+          <div class="stat-card"><div class="sc-label">COMPLETED</div><div class="sc-value">1,086 <small class="muted">87%</small></div><div class="sc-note green-text">Completion rate</div><div class="sc-icon green small">✓</div></div>
+          <div class="stat-card"><div class="sc-label">ONGOING</div><div class="sc-value">20</div><div class="sc-note">Currently on the road</div><div class="sc-icon blue small">◔</div></div>
+          <div class="stat-card"><div class="sc-label">CANCELLED</div><div class="sc-value">120 <small class="red-text">9.6%</small></div><div class="sc-note">of total trips</div><div class="sc-icon red small">✕</div></div>
+          <div class="stat-card"><div class="sc-label">AVG. DURATION</div><div class="sc-value">1h 35m</div><div class="sc-note"><b class="green-text">-5 min</b> vs last month</div><div class="sc-icon amber small">◔</div></div>
+        </div>
+
+        <div class="card filter-card">
+          <div class="fc-top"><b>☰ FILTER TRIPS</b><small>Refine by store locations, drivers and statuses</small></div>
+          <div class="fc-row">
+            <input class="filter-input wide" type="text" id="reportSearch" placeholder="Search Trip ID / Vehicle..." oninput="filterReports()" />
+            <select class="btn-light" id="fOrigin" onchange="filterReports()"><option value="">All Origins</option><option>Store A</option><option>Store B</option><option>Store C</option></select>
+            <select class="btn-light" id="fDest" onchange="filterReports()"><option value="">All Destinations</option><option>Store A</option><option>Store B</option><option>Store C</option></select>
+            <select class="btn-light" id="fStatus" onchange="filterReports()"><option value="">All Statuses</option><option>Completed</option><option>Ongoing</option><option>Delayed</option><option>Cancelled</option></select>
+            <button class="btn-light" onclick="resetReportFilters()">Reset</button>
+            <button class="btn-dark small" onclick="filterReports()">Apply</button>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-head">
+            <div class="card-title">Trip Records <span class="tag green">1,248 records</span></div>
+            <div class="sort">Sort by: <select class="btn-light"><option>Latest first</option><option>Oldest first</option></select></div>
+          </div>
+          <table class="tbl" id="reportTable">
+            <thead><tr><th>TRIP ID</th><th>VEHICLE</th><th>DRIVER</th><th>ORIGIN</th><th>DESTINATION</th><th>DEPARTURE</th><th>DURATION</th><th>DISTANCE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+            <tbody>
+              <tr><td class="trip-id">TR-1048</td><td><b>CAB-1234</b></td><td>Kasun Perera</td><td>▫ Store A</td><td>▫ Store B</td><td>04 Nov, 08:30</td><td>1h 38m</td><td>45 km</td><td><span class="pill green">Completed</span></td><td><button class="act view" onclick="openTripModal('CAB-1234')">View</button></td></tr>
+              <tr><td class="trip-id">TR-1047</td><td><b>CAB-5678</b></td><td>Nimal Silva</td><td>▫ Store B</td><td>▫ Store C</td><td>04 Nov, 09:15</td><td>—</td><td>32 km</td><td><span class="pill blue">Ongoing</span></td><td><button class="act view" onclick="openTripModal('CAB-5678')">View</button></td></tr>
+              <tr><td class="trip-id">TR-1046</td><td><b>CAB-9012</b></td><td>Amal Fernando</td><td>▫ Store C</td><td>▫ Store A</td><td>04 Nov, 10:00</td><td>—</td><td>18 km</td><td><span class="pill amber">Delayed</span></td><td><button class="act view" onclick="openTripModal('CAB-9012')">View</button></td></tr>
+              <tr><td class="trip-id">TR-1045</td><td><b>CAB-4567</b></td><td>Sarhan Perera</td><td>▫ Store A</td><td>▫ Store B</td><td>03 Nov, 14:30</td><td>2h 36m</td><td>61 km</td><td><span class="pill green">Completed</span></td><td><button class="act view" onclick="openTripModal('CAB-1234')">View</button></td></tr>
+              <tr><td class="trip-id">TR-1044</td><td><b>CAB-7890</b></td><td>Ruwan Silva</td><td>▫ Store B</td><td>▫ Store A</td><td>03 Nov, 11:45</td><td>1h 42m</td><td>45 km</td><td><span class="pill green">Completed</span></td><td><button class="act view" onclick="openTripModal('CAB-1234')">View</button></td></tr>
+              <tr><td class="trip-id">TR-1043</td><td><b>CAB-2468</b></td><td>Gilan Kumara</td><td>▫ Store C</td><td>▫ Store B</td><td>03 Nov, 09:00</td><td>—</td><td>—</td><td><span class="pill red">Cancelled</span></td><td><button class="act view" onclick="openTripModal('CAB-5678')">View</button></td></tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot">
+            <span>Showing <b>1–6</b> of <b>1,248</b> trips</span>
+            <div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>208</button><button>›</button></div>
+          </div>
+        </div>
+
+        <div class="reports-bottom">
+          <div class="card">
+            <div class="card-head"><div class="card-title">TRIPS BY STORE</div><small class="muted">Activity Distribution</small></div>
+            <div class="bar-row"><div class="bar-top"><span>Store A (Central Logistics)</span><b>78% <small>(982 trips)</small></b></div><div class="bar-bg"><div class="bar-fill dark" style="width:78%"></div></div></div>
+            <div class="bar-row"><div class="bar-top"><span>Store B (West Hub)</span><b>64% <small>(806 trips)</small></b></div><div class="bar-bg"><div class="bar-fill mid" style="width:64%"></div></div></div>
+            <div class="bar-row"><div class="bar-top"><span>Store C (North Retail)</span><b>52% <small>(655 trips)</small></b></div><div class="bar-bg"><div class="bar-fill light" style="width:52%"></div></div></div>
+            <div class="bar-foot"><span>Peak transit occurs between Store A and Store B</span><a class="link-green">View Details →</a></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">TRIP STATUS OVERVIEW</div><small class="muted">Total Period Summary</small></div>
+            <div class="donut-wrap">
+              <div class="donut"><div class="donut-hole"><b>87%</b><small>Completed</small></div></div>
+              <ul class="donut-legend">
+                <li><i class="ld green"></i>Completed: <b>87% (1,086)</b></li>
+                <li><i class="ld blue"></i>Ongoing: <b>2% (20)</b></li>
+                <li><i class="ld red"></i>Other / Cancelled: <b>5% (142)</b></li>
+              </ul>
+            </div>
+            <div class="bar-foot"><span>Overall fleet SLA benchmark target is &gt;85%</span><b class="green-text">● SLA Passed</b></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           PAGE 3 : NOTIFICATIONS & ALERTS
+      ========================================================== -->
+      <section class="page" id="pageAlerts">
+        <div class="page-head">
+          <div>
+            <h1>Notifications &amp; Alerts</h1>
+            <p class="page-sub">Review operational updates, trip exceptions and important system alerts.</p>
+          </div>
+          <div class="head-tools">
+            <button class="btn-light" onclick="markAllRead()">✓ Mark all as read</button>
+            <button class="btn-light" onclick="alert('Notification settings')">⚙ Notification Settings</button>
+          </div>
+        </div>
+
+        <div class="cards4">
+          <div class="stat-card"><div class="sc-label">TOTAL ALERTS</div><div class="sc-value">128 <small class="muted">245 total</small></div><div class="sc-note">Recorded this month</div><div class="sc-icon blue">🔔</div></div>
+          <div class="stat-card"><div class="sc-label">UNREAD</div><div class="sc-value orange" id="unreadCount">12 <small class="muted">18 new</small></div><div class="sc-note orange">Requires your attention</div><div class="sc-icon amber">✉</div></div>
+          <div class="stat-card"><div class="sc-label">CRITICAL ALERTS</div><div class="sc-value red-text">03 <small class="muted">3 pending</small></div><div class="sc-note red-text">Immediate action needed</div><div class="sc-icon red">⚠</div></div>
+          <div class="stat-card"><div class="sc-label">RESOLVED ALERTS</div><div class="sc-value">94 <small class="muted">22 today</small></div><div class="sc-note green-text">73% resolution rate</div><div class="sc-icon green">→</div></div>
+        </div>
+
+        <div class="alert-tabs-row">
+          <div class="tabs">
+            <button class="tab on" onclick="filterAlerts('all', this)">All Alerts (128)</button>
+            <button class="tab" onclick="filterAlerts('unread', this)">Unread (12)</button>
+            <button class="tab" onclick="filterAlerts('critical', this)">Critical (03)</button>
+            <button class="tab" onclick="filterAlerts('resolved', this)">Resolved (94)</button>
+          </div>
+          <div class="sort">Filter by Type: <select class="btn-light"><option>All Categories</option><option>Delay</option><option>Maintenance</option><option>Booking</option></select></div>
+        </div>
+
+        <div class="alerts-grid">
+          <div class="alert-list">
+            <div class="alert-item critical selected" data-type="critical unread" onclick="showAlert(0, this)">
+              <div class="ai-icon red">⚠</div>
+              <div class="ai-body">
+                <div class="ai-top"><b>Vehicle delayed beyond expected arrival</b><span class="badge red">Critical</span><small>10:42 AM</small></div>
+                <p>CAB-9012 is currently 35 minutes behind schedule due to traffic congestion on expressway.</p>
+                <small class="meta">Trip: TR-1046 &nbsp;•&nbsp; Galle → Colombo &nbsp;•&nbsp; <b class="red-text">+35m Delay</b></small>
+              </div>
+            </div>
+            <div class="alert-item" data-type="unread" onclick="showAlert(1, this)">
+              <div class="ai-icon amber">⚙</div>
+              <div class="ai-body">
+                <div class="ai-top"><b>Vehicle maintenance service due</b><span class="badge amber">Warning</span><small>10:15 AM</small></div>
+                <p>Vehicle CAB-7890 has reached 5,000 km threshold and requires scheduled engine oil inspection.</p>
+                <small class="meta">Fleet ID: FL-882 &nbsp;•&nbsp; Depot Central</small>
+              </div>
+            </div>
+            <div class="alert-item" data-type="unread" onclick="showAlert(2, this)">
+              <div class="ai-icon blue">▥</div>
+              <div class="ai-body">
+                <div class="ai-top"><b>New booking request received</b><span class="badge blue">Booking</span><small>09:45 AM</small></div>
+                <p>Store B has submitted a transfer request for 450 units of cargo to Store C. Awaiting vehicle allocation.</p>
+                <small class="meta">Booking: BK-1064 &nbsp;•&nbsp; Store B → Store C</small>
+              </div>
+            </div>
+            <div class="alert-item" data-type="resolved" onclick="showAlert(3, this)">
+              <div class="ai-icon green">✓</div>
+              <div class="ai-body">
+                <div class="ai-top"><b>Trip successfully completed</b><span class="badge green">Success</span><small>09:30 AM</small></div>
+                <p>Vehicle CAB-1234 completed trip TR-1042 without incidents. All 32 items safely checked in.</p>
+                <small class="meta">Colombo → Kandy &nbsp;•&nbsp; Driver Kasun Perera</small>
+              </div>
+            </div>
+            <div class="alert-item" data-type="resolved" onclick="showAlert(4, this)">
+              <div class="ai-icon grey">⚡</div>
+              <div class="ai-body">
+                <div class="ai-top"><b>GPS tracking device reconnected</b><span class="badge grey">System</span><small>09:10 AM</small></div>
+                <p>Telemetry connection restored for onboard tracker unit aboard vehicle CAB-4567.</p>
+                <small class="meta">Signal strength 96% &nbsp;•&nbsp; Online</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert detail panel -->
+          <div class="card alert-detail">
+            <div class="ad-tags"><span class="badge red" id="adBadge">Critical Priority</span><small id="adId">ID: ALT-0001</small></div>
+            <h3 id="adTitle">Vehicle Delayed Beyond Expected Arrival</h3>
+            <small class="muted" id="adTime">Received today at 10:42 AM (18 mins ago)</small>
+
+            <div class="ad-grid">
+              <div><small>ASSIGNED VEHICLE</small><b id="adVehicle">CAB-9012 (Heavy Van)</b></div>
+              <div><small>TRIP IDENTIFIER</small><b id="adTrip">TR-1046</b></div>
+              <div><small>PLANNED ROUTE</small><b id="adRoute">Galle → Colombo</b></div>
+              <div><small>CURRENT DELAY</small><b class="red-text" id="adDelay">+35 Minutes</b></div>
+            </div>
+
+            <small class="ad-label">ASSIGNED PERSONNEL</small>
+            <div class="ad-person">
+              <div class="avatar grey-av">AF</div>
+              <div><b>Amal Fernando</b><br><small class="muted">Primary Transport Driver</small></div>
+              <button class="call-btn" onclick="alert('Calling driver...')">📞 Call Driver</button>
+            </div>
+
+            <small class="ad-label">EXCEPTION NARRATIVE</small>
+            <div class="ad-narr" id="adNarr">Vehicle flagged an automatic ETA breach alert via GPS Geofence Checkpoint 4. Speed reduced to 12 km/h near Dodangoda interchange due to heavy maintenance work. Expected revised arrival is 11:35 AM.</div>
+
+            <div class="ad-actions">
+              <button class="btn-teal" onclick="openTripModal('CAB-9012')">View Trip Details →</button>
+              <button class="btn-light" onclick="dismissAlert()">Dismiss</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+  <!-- ================= TRIP DETAILS POPUP ================= -->
+  <div class="modal-bg" id="tripModal" onclick="if(event.target===this) closeTripModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="badge dark" id="mTripId">TR001</span>
+          <span class="pill green" id="mStatus">✓ On Time</span>
+          <h2 id="mRoute">Store A → Store B</h2>
+          <small class="muted" id="mSub">Dispatched</small>
+        </div>
+        <button class="modal-x" onclick="closeTripModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="m-profile">
+          <div class="avatar dark" id="mAvatar">KP</div>
+          <div><b id="mDriver">Kasun Perera</b><br><small class="muted" id="mModel">Vehicle</small></div>
+          <span class="plate" id="mPlate">WP CAB-1234</span>
+          <a class="call-btn" id="mPhone" href="#">📞 <span id="mContact">077 123 4567</span></a>
+        </div>
+
+        <div class="m-progress">
+          <div class="pb-top"><span>TRIP PROGRESS <b id="mPct">65% Completed</b></span><span>ETA <b class="blue-text" id="mEta">10:30 AM</b></span></div>
+          <div class="pb-bar"><div class="pb-fill" id="mFill" style="width:65%"></div></div>
+        </div>
+
+        <div class="m-stats">
+          <div class="eta-tile"><small>SPEED</small><b id="mSpeed">45 km/h</b></div>
+          <div class="eta-tile"><small>DISTANCE LEFT</small><b id="mDist">33 km</b></div>
+          <div class="eta-tile"><small>TIME LEFT</small><b id="mTime">50 min</b></div>
+          <div class="eta-tile"><small>CARGO TEMP</small><b id="mTemp">4.2°C</b></div>
+        </div>
+
+        <h4>Trip Progress Timeline</h4>
+        <div id="mTimeline" class="m-timeline"></div>
+
+        <h4>Cargo Manifest</h4>
+        <div class="m-manifest">
+          <div><span>Cargo Type</span><b id="mCargo">-</b></div>
+          <div><span>Load Weight</span><b id="mWeight">-</b></div>
+          <div><span>Seal ID</span><b id="mSeal">-</b></div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-light" onclick="window.print()">🖨 Print</button>
+        <button class="btn-dark small" onclick="closeTripModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD NEW ROUTE POPUP ================= -->
+  <div class="modal-bg" id="addRouteModal" onclick="if(event.target===this) closeAddRoute()">
+    <div class="modal small-modal">
+      <div class="modal-head">
+        <div>
+          <h2>Add New Route</h2>
+          <small class="muted">Fill the trip details, then click the start and end points on the map.</small>
+        </div>
+        <button class="modal-x" onclick="closeAddRoute()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Section 1: vehicle and driver -->
+        <div class="form-section-title"><span class="fs-num">1</span> Vehicle &amp; Driver</div>
+        <div class="form-grid">
+          <label>Vehicle Number <em>*</em><input id="arVehicle" class="req" type="text" placeholder="e.g. CAB-4455" /></label>
+          <label>Driver Name<input id="arDriver" type="text" placeholder="e.g. Saman Kumara" /></label>
+          <label class="full">Driver Contact<input id="arContact" type="text" placeholder="e.g. 077 000 0000" /></label>
+        </div>
+
+        <!-- Section 2: route -->
+        <div class="form-section-title"><span class="fs-num">2</span> Route</div>
+        <div class="form-grid">
+          <label>Start Location <em>*</em><input id="arFrom" class="req" type="text" placeholder="e.g. Colombo Fort" /></label>
+          <label>End Location <em>*</em><input id="arTo" class="req" type="text" placeholder="e.g. Negombo" /></label>
+          <label>Departure Time<input id="arStart" type="time" value="08:00" /></label>
+          <label>Estimated Arrival (ETA)<input id="arEta" type="time" value="10:00" /></label>
+          <div class="full">
+            <span class="swatch-label">Route Colour</span>
+            <div class="swatches">
+              <label><input type="radio" name="arColor" value="#3b82f6" checked /><span style="background:#3b82f6"></span></label>
+              <label><input type="radio" name="arColor" value="#8b5cf6" /><span style="background:#8b5cf6"></span></label>
+              <label><input type="radio" name="arColor" value="#ec4899" /><span style="background:#ec4899"></span></label>
+              <label><input type="radio" name="arColor" value="#0891b2" /><span style="background:#0891b2"></span></label>
+              <label><input type="radio" name="arColor" value="#65a30d" /><span style="background:#65a30d"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: live status -->
+        <div class="form-section-title"><span class="fs-num">3</span> Live Status</div>
+        <div class="form-grid three">
+          <label>Status
+            <select id="arStatus">
+              <option>Moving</option>
+              <option>Stopped</option>
+              <option>Delayed</option>
+            </select>
+          </label>
+          <label>Speed (km/h)<input id="arSpeed" type="number" min="0" value="40" /></label>
+          <label>Remaining (km)<input id="arRemain" type="number" min="0" value="40" /></label>
+          <label class="full">Trip Progress: <b id="arProgressText">30%</b>
+            <input id="arProgress" type="range" min="0" max="100" value="30" oninput="document.getElementById('arProgressText').textContent = this.value + '%'" />
+          </label>
+        </div>
+        <p class="form-error" id="arError"></p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-light" onclick="clearCustomRoutes()">Remove all added routes</button>
+        <button class="btn-dark small" onclick="startPicking()">Next: Pick points on map →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small message that pops up at the bottom (e.g. "Route added") -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
