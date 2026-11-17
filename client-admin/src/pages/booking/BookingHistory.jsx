@@ -1,11 +1,6 @@
 
 import React, { useState } from "react";
-import {
-  BookingSidebar,
-  BookingTopbar,
-  BookingBadge,
-  StatCard,
-} from "./BookingShared";
+import { BookingBadge, StatCard } from "./BookingShared";
 
 const historyData = [
   {
@@ -84,6 +79,7 @@ export default function BookingHistory() {
       `${booking.id} ${booking.route} ${booking.store} ${booking.requester}`.toLowerCase();
 
     const matchesSearch = searchText.includes(search.toLowerCase());
+
     const matchesStatus =
       status === "All" || booking.status === status;
 
@@ -97,208 +93,201 @@ export default function BookingHistory() {
   });
 
   const completed = historyData.filter(
-    (b) => b.status === "Completed"
+    (booking) => booking.status === "Completed"
   ).length;
 
   const rejected = historyData.filter(
-    (b) => b.status === "Rejected"
+    (booking) => booking.status === "Rejected"
   ).length;
 
   const cancelled = historyData.filter(
-    (b) => b.status === "Cancelled"
+    (booking) => booking.status === "Cancelled"
   ).length;
 
   return (
-    <div className="flex min-h-screen bg-[#f5f7fa] font-sans text-[#243641]">
-      <BookingSidebar active="/bookings/history" />
+    <div className="w-full min-w-0 bg-[#f5f7fa] font-sans text-[#243641]">
+      <div className="mx-auto max-w-[1600px] p-8 max-lg:p-6 max-md:p-4">
+        <p className="mb-3 text-xs tracking-wider text-gray-400">
+          OPERATIONS / BOOKINGS / HISTORY
+        </p>
 
-      <main className="min-w-0 flex-1">
-        <BookingTopbar />
+        <div className="mb-8 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
+              Booking History
+            </h1>
 
-        <div className="mx-auto max-w-[1600px] p-8 max-lg:p-6 max-md:p-4">
-          <p className="mb-3 text-xs tracking-wider text-gray-400">
-            OPERATIONS / BOOKINGS / HISTORY
-          </p>
+            <p className="mt-2 text-sm text-gray-500">
+              View and track previously completed, rejected and cancelled bookings.
+            </p>
+          </div>
 
-          <div className="mb-8 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-lg border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#24414b] transition hover:bg-gray-50"
+          >
+            ↓ Print History
+          </button>
+        </div>
+
+        <div className="mb-8 grid grid-cols-4 gap-4 max-xl:grid-cols-2">
+          <StatCard
+            label="TOTAL RECORDS"
+            value={historyData.length}
+            note="All records"
+          />
+
+          <StatCard
+            label="COMPLETED BOOKINGS"
+            value={completed}
+            note="Successfully delivered"
+            noteColor="text-emerald-600"
+          />
+
+          <StatCard
+            label="REJECTED BOOKINGS"
+            value={rejected}
+            note="Rejected requests"
+            noteColor="text-red-500"
+          />
+
+          <StatCard
+            label="CANCELLED BOOKINGS"
+            value={cancelled}
+            note="Cancelled requests"
+            noteColor="text-amber-600"
+          />
+        </div>
+
+        <section className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-5 p-6">
             <div>
-              <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
-                Booking History
-              </h1>
+              <h2 className="text-lg font-bold text-[#203542]">
+                All booking records
+              </h2>
 
-              <p className="mt-2 text-sm text-gray-500">
-                View and track previously completed, rejected and cancelled bookings.
+              <p className="mt-1 text-sm text-gray-400">
+                Review previous transportation requests and their final status.
               </p>
             </div>
 
-            <button
-              onClick={() => window.print()}
-              className="rounded-lg border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#24414b] transition hover:bg-gray-50"
-            >
-              ↓ Print History
-            </button>
-          </div>
+            <div className="flex flex-wrap gap-3">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="⌕ Search booking ID, route..."
+                className="w-60 rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#315b63]"
+              />
 
-          <div className="mb-8 grid grid-cols-4 gap-4 max-xl:grid-cols-2">
-            <StatCard
-              label="TOTAL RECORDS"
-              value={historyData.length}
-              note="All records"
-            />
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+              >
+                <option value="All">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
 
-            <StatCard
-              label="COMPLETED BOOKINGS"
-              value={completed}
-              note="Successfully delivered"
-              noteColor="text-emerald-600"
-            />
-
-            <StatCard
-              label="REJECTED BOOKINGS"
-              value={rejected}
-              note="Rejected requests"
-              noteColor="text-red-500"
-            />
-
-            <StatCard
-              label="CANCELLED BOOKINGS"
-              value={cancelled}
-              note="Cancelled requests"
-              noteColor="text-amber-600"
-            />
-          </div>
-
-          <section className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-5 p-6">
-              <div>
-                <h2 className="text-lg font-bold text-[#203542]">
-                  All booking records
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-400">
-                  Review previous transportation requests and their final status.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="⌕ Search booking ID, route..."
-                  className="w-60 rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#315b63]"
-                />
-
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Rejected">Rejected</option>
-                  <option value="Cancelled">Cancelled</option>
-                </select>
-
-                <select
-                  value={dateRange}
-                  onChange={(e) => setDateRange(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-                >
-                  <option value="All">All dates</option>
-                  <option value="Recent">Recent records</option>
-                </select>
-              </div>
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+              >
+                <option value="All">All dates</option>
+                <option value="Recent">Recent records</option>
+              </select>
             </div>
+          </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] text-left">
-                <thead className="bg-gray-50 text-xs text-gray-500">
-                  <tr>
-                    {[
-                      "BOOKING ID / ROUTE",
-                      "STORE",
-                      "REQUESTED BY",
-                      "BOOKING DATE",
-                      "VEHICLE",
-                      "FINAL STATUS",
-                      "ACTION",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="px-5 py-5 font-semibold"
-                      >
-                        {heading}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filtered.map((booking) => (
-                    <tr
-                      key={booking.id}
-                      className="border-b border-gray-100 transition hover:bg-gray-50"
-                    >
-                      <td className="px-5 py-5">
-                        <p className="text-sm font-bold text-[#203542]">
-                          {booking.id}
-                        </p>
-                        <p className="mt-1 text-xs text-gray-400">
-                          {booking.route}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.store}
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.requester}
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.date}
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.vehicle}
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <BookingBadge status={booking.status} />
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <button
-                          onClick={() => setSelectedBooking(booking)}
-                          className="whitespace-nowrap rounded-md border border-gray-200 px-4 py-2.5 text-xs font-medium text-[#315b63] transition hover:bg-[#edf5f5]"
-                        >
-                          View details
-                        </button>
-                      </td>
-                    </tr>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1000px] text-left">
+              <thead className="bg-gray-50 text-xs text-gray-500">
+                <tr>
+                  {[
+                    "BOOKING ID / ROUTE",
+                    "STORE",
+                    "REQUESTED BY",
+                    "BOOKING DATE",
+                    "VEHICLE",
+                    "FINAL STATUS",
+                    "ACTION",
+                  ].map((heading) => (
+                    <th key={heading} className="px-5 py-5 font-semibold">
+                      {heading}
+                    </th>
                   ))}
+                </tr>
+              </thead>
 
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan="7"
-                        className="p-12 text-center text-sm text-gray-400"
+              <tbody>
+                {filtered.map((booking) => (
+                  <tr
+                    key={booking.id}
+                    className="border-b border-gray-100 transition hover:bg-gray-50"
+                  >
+                    <td className="px-5 py-5">
+                      <p className="text-sm font-bold text-[#203542]">
+                        {booking.id}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        {booking.route}
+                      </p>
+                    </td>
+
+                    <td className="px-5 py-5 text-sm text-gray-600">
+                      {booking.store}
+                    </td>
+
+                    <td className="px-5 py-5 text-sm text-gray-600">
+                      {booking.requester}
+                    </td>
+
+                    <td className="px-5 py-5 text-sm text-gray-600">
+                      {booking.date}
+                    </td>
+
+                    <td className="px-5 py-5 text-sm text-gray-600">
+                      {booking.vehicle}
+                    </td>
+
+                    <td className="px-5 py-5">
+                      <BookingBadge status={booking.status} />
+                    </td>
+
+                    <td className="px-5 py-5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBooking(booking)}
+                        className="whitespace-nowrap rounded-md border border-gray-200 px-4 py-2.5 text-xs font-medium text-[#315b63] transition hover:bg-[#edf5f5]"
                       >
-                        No booking history found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        View details
+                      </button>
+                    </td>
+                  </tr>
+                ))}
 
-            <div className="border-t border-gray-100 px-6 py-5 text-sm text-gray-400">
-              Showing {filtered.length} of {historyData.length} records
-            </div>
-          </section>
-        </div>
-      </main>
+                {filtered.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan="7"
+                      className="p-12 text-center text-sm text-gray-400"
+                    >
+                      No booking history found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="border-t border-gray-100 px-6 py-5 text-sm text-gray-400">
+            Showing {filtered.length} of {historyData.length} records
+          </div>
+        </section>
+      </div>
 
       {selectedBooking && (
         <div
@@ -315,6 +304,7 @@ export default function BookingHistory() {
               </h2>
 
               <button
+                type="button"
                 onClick={() => setSelectedBooking(null)}
                 className="text-2xl text-gray-400 hover:text-gray-700"
               >
@@ -359,6 +349,7 @@ export default function BookingHistory() {
             </div>
 
             <button
+              type="button"
               onClick={() => setSelectedBooking(null)}
               className="mt-8 w-full rounded-lg bg-[#123d46] py-3.5 text-sm font-semibold text-white transition hover:bg-[#20545e]"
             >

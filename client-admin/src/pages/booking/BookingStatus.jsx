@@ -1,11 +1,6 @@
 
-import React, { useState } from "react";
-import {
-  BookingSidebar,
-  BookingTopbar,
-  BookingBadge,
-  StatCard,
-} from "./BookingShared";
+import React, { useState, useEffect } from "react";
+import { BookingBadge, StatCard } from "./BookingShared";
 
 const initialBookings = [
   {
@@ -79,9 +74,19 @@ export default function BookingStatus() {
   const [filter, setFilter] = useState("All");
   const [message, setMessage] = useState("");
 
+  useEffect(() => {
+    if (!message) return;
+
+    const timer = window.setTimeout(() => {
+      setMessage("");
+    }, 2500);
+
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   const updateStatus = (id, newStatus) => {
-    setBookings((prev) =>
-      prev.map((booking) =>
+    setBookings((previousBookings) =>
+      previousBookings.map((booking) =>
         booking.id === id
           ? { ...booking, status: newStatus }
           : booking
@@ -89,11 +94,16 @@ export default function BookingStatus() {
     );
 
     setMessage(`${id} status updated successfully.`);
-    window.setTimeout(() => setMessage(""), 2500);
   };
 
   const filtered = bookings.filter((booking) => {
-    const searchText = `${booking.id} ${booking.route} ${booking.store} ${booking.requester}`.toLowerCase();
+    const searchText = `
+      ${booking.id}
+      ${booking.route}
+      ${booking.store}
+      ${booking.requester}
+      ${booking.vehicle}
+    `.toLowerCase();
 
     const matchesSearch = searchText.includes(search.toLowerCase());
     const matchesFilter =
@@ -106,40 +116,30 @@ export default function BookingStatus() {
     bookings.filter((booking) => booking.status === status).length;
 
   return (
-    <div className="flex min-h-screen bg-[#f5f7fa] font-sans text-[#243641]">
-      <BookingSidebar active="/bookings/status" />
-
-      <main className="min-w-0 flex-1">
-        <BookingTopbar />
-
+    <div className="w-full min-w-0 bg-[#f5f7fa] font-sans text-[#243641]">
+      <main className="min-w-0">
         <div className="mx-auto max-w-[1600px] p-8 max-lg:p-6 max-md:p-4">
+
           <p className="mb-3 text-xs tracking-wider text-gray-400">
-            OPERATIONS / BOOKINGS
+            OPERATIONS / BOOKINGS / HISTORY
           </p>
 
-          <div className="mb-8 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
-            <div>
-              <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
-                Booking Status & Tracking
-              </h1>
-              <p className="mt-2 text-sm text-gray-500">
-                Track transportation requests and update booking status.
-              </p>
-            </div>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
+              Booking History
+            </h1>
 
-            <button
-              onClick={() =>
-                alert("Connect this button to your Create Booking page.")
-              }
-              className="rounded-lg bg-[#123d46] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20545e]"
-            >
-              + New booking
-            </button>
+            <p className="mt-2 text-sm text-gray-500">
+              View store booking requests and manage their transportation status.
+            </p>
           </div>
 
           {message && (
-            <div className="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              {message}
+            <div
+              role="status"
+              className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
+            >
+              ✓ {message}
             </div>
           )}
 
@@ -147,25 +147,30 @@ export default function BookingStatus() {
             <StatCard
               label="TOTAL BOOKINGS"
               value={bookings.length}
-              note="↑ 12% today"
-              noteColor="text-emerald-600"
+              note="All requests"
             />
+
             <StatCard
               label="WAITING FOR APPROVAL"
               value={count("Waiting for Approval")}
               note="Needs review"
               noteColor="text-amber-600"
             />
+
             <StatCard
               label="CONFIRMED"
               value={count("Confirmed")}
               note="Ready to dispatch"
+              noteColor="text-emerald-600"
             />
+
             <StatCard
               label="ON THE WAY"
               value={count("On the Way")}
               note="Active in transit"
+              noteColor="text-blue-600"
             />
+
             <StatCard
               label="UNASSIGNED"
               value={count("Needs Vehicle")}
@@ -175,28 +180,31 @@ export default function BookingStatus() {
           </div>
 
           <section className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+
             <div className="flex flex-wrap items-center justify-between gap-5 p-6">
               <div>
                 <h2 className="text-lg font-bold text-[#203542]">
-                  All bookings
+                  All Bookings
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-400">
-                  {filtered.length} requests across Colombo Central, Kandy and Galle
+                  {filtered.length} booking requests
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3">
                 <input
+                  type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="⌕ Search booking ID or store..."
-                  className="w-60 rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#315b63]"
+                  placeholder="Search booking ID, route or store..."
+                  className="w-60 rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#315b63] focus:ring-2 focus:ring-teal-100"
                 />
 
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                  className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#315b63]"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Confirmed">Confirmed</option>
@@ -210,7 +218,7 @@ export default function BookingStatus() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] text-left">
+              <table className="w-full min-w-[1200px] text-left">
                 <thead className="bg-gray-50 text-xs text-gray-500">
                   <tr>
                     {[
@@ -239,6 +247,7 @@ export default function BookingStatus() {
                         <p className="text-sm font-bold text-[#203542]">
                           {booking.id}
                         </p>
+
                         <p className="mt-1 text-xs text-gray-400">
                           {booking.route}
                         </p>
@@ -276,14 +285,17 @@ export default function BookingStatus() {
                           onChange={(e) =>
                             updateStatus(booking.id, e.target.value)
                           }
-                          className="max-w-[175px] rounded-md border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-[#315b63]"
+                          aria-label={`Update status for ${booking.id}`}
+                          className="max-w-[175px] rounded-md border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none transition focus:border-[#315b63] focus:ring-2 focus:ring-teal-100"
                         >
-                          <option>Waiting for Approval</option>
-                          <option>Confirmed</option>
-                          <option>On the Way</option>
-                          <option>Needs Vehicle</option>
-                          <option>Completed</option>
-                          <option>Rejected</option>
+                          <option value="Waiting for Approval">
+                            Waiting for Approval
+                          </option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="On the Way">On the Way</option>
+                          <option value="Needs Vehicle">Needs Vehicle</option>
+                          <option value="Completed">Completed</option>
+                          <option value="Rejected">Rejected</option>
                         </select>
                       </td>
                     </tr>
@@ -295,7 +307,7 @@ export default function BookingStatus() {
                         colSpan="7"
                         className="p-12 text-center text-sm text-gray-400"
                       >
-                        No bookings found.
+                        No bookings found. Try changing your search or filter.
                       </td>
                     </tr>
                   )}
@@ -303,22 +315,39 @@ export default function BookingStatus() {
               </table>
             </div>
 
-            <div className="border-t border-gray-100 px-6 py-5 text-sm text-gray-400">
-              Showing {filtered.length} of {bookings.length} bookings
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-6 py-5 text-sm text-gray-400">
+              <span>
+                Showing {filtered.length} of {bookings.length} bookings
+              </span>
+
+              {(search || filter !== "All") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("All");
+                  }}
+                  className="font-semibold text-teal-700 hover:text-teal-900"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           </section>
 
           <section className="mt-7 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-            <div className="mb-4 text-xs font-bold text-blue-600">
-              ● LIVE TRIP UPDATE
+            <div className="mb-4 flex items-center gap-2 text-xs font-bold text-blue-600">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />
+              LIVE TRIP UPDATE
             </div>
 
-            <h3 className="text-lg font-bold">Current Trip Location</h3>
+            <h3 className="text-lg font-bold text-[#203542]">
+              Current Trip Location
+            </h3>
 
             <p className="mt-3 text-sm text-gray-500">
-              Vehicle <b className="text-gray-700">WP CAA 1942</b> is on the
-              way to Colombo. Expected arrival:{" "}
-              <b className="text-emerald-600">02:15 PM</b>.
+              Vehicle <b className="text-gray-700">WP CAA 1942</b> is on the way to Colombo.
+              Expected arrival: <b className="text-emerald-600">02:15 PM</b>.
             </p>
 
             <div className="mt-9 flex items-center">
@@ -335,6 +364,7 @@ export default function BookingStatus() {
               <span>Colombo Central</span>
             </div>
           </section>
+
         </div>
       </main>
     </div>
