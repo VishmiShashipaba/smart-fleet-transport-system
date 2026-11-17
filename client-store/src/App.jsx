@@ -8,6 +8,9 @@ import UserProfile from './pages/UserProfile';
 import BookingStatus from './pages/BookingStatus';
 import CreateBooking from './pages/CreateBooking';
 import EditBooking from './pages/EditBooking';
+import StoreDashboard from './pages/StoreDashboard';
+import StoreSchedule from './pages/StoreSchedule';
+import GoodsHandover from './pages/GoodsHandover';
 
 function App() {
   return (
@@ -30,10 +33,13 @@ function App() {
               {/* Default redirect to Booking Status */}
               <Route index element={<Navigate to="/bookings/status" replace />} />
 
-              {/* Booking Management Routes */}
+              {/* Store Operations Core Routes */}
+              <Route path="dashboard" element={<StoreDashboard />} />
               <Route path="bookings/status" element={<BookingStatus />} />
               <Route path="bookings/create" element={<CreateBooking />} />
               <Route path="bookings/:id/edit" element={<EditBooking />} />
+              <Route path="schedule" element={<StoreSchedule />} />
+              <Route path="handover" element={<GoodsHandover />} />
 
               {/* Sprint 2: User Profile Route */}
               <Route path="profile" element={<UserProfile />} />

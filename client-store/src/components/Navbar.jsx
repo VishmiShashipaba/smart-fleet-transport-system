@@ -9,7 +9,13 @@ import {
   HiOutlineBuildingStorefront,
 } from 'react-icons/hi2';
 
-export default function Navbar({ breadcrumb, title, subtitle, showNewBookingButton = false }) {
+export default function Navbar({
+  breadcrumb,
+  title,
+  subtitle,
+  showNewBookingButton = false,
+  action = null,
+}) {
   const location = useLocation();
   const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -133,7 +139,9 @@ export default function Navbar({ breadcrumb, title, subtitle, showNewBookingButt
           {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
         </div>
 
-        {showNewBookingButton && (
+        {action ? (
+          <div className="self-start sm:self-auto">{action}</div>
+        ) : showNewBookingButton ? (
           <Link
             to="/bookings/create"
             className="inline-flex items-center gap-2 bg-[#0F2B34] hover:bg-[#16383D] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm transition self-start sm:self-auto"
@@ -141,7 +149,7 @@ export default function Navbar({ breadcrumb, title, subtitle, showNewBookingButt
             <HiOutlinePlus className="w-4 h-4" />
             New booking
           </Link>
-        )}
+        ) : null}
       </div>
     </header>
   );

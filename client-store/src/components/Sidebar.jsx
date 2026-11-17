@@ -14,11 +14,11 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 const navigation = [
-  { name: 'Store Dashboard', href: '/dashboard', icon: HiOutlineHome, disabled: true },
+  { name: 'Store Dashboard', href: '/dashboard', icon: HiOutlineHome, activeMatch: '/dashboard' },
   { name: 'Create Booking', href: '/bookings/create', icon: HiOutlinePlusCircle, activeMatch: '/bookings/create' },
   { name: 'Booking Status', href: '/bookings/status', icon: HiOutlineClipboardDocumentCheck, activeMatch: '/bookings/status' },
-  { name: 'Store Schedule', href: '/schedule', icon: HiOutlineCalendarDays, disabled: true },
-  { name: 'Goods Handover', href: '/handover', icon: HiOutlineArrowPathRoundedSquare, disabled: true },
+  { name: 'Store Schedule', href: '/schedule', icon: HiOutlineCalendarDays, activeMatch: '/schedule' },
+  { name: 'Goods Handover', href: '/handover', icon: HiOutlineArrowPathRoundedSquare, activeMatch: '/handover' },
 ];
 
 export default function Sidebar() {
