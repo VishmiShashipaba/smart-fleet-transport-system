@@ -1,0 +1,13 @@
+{
+  "name": "smart-fleet-server-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sprint 1 dashboard domain contracts",
+  "main": "src/index.js",
+  "scripts": {
+    "check": "node --check src/index.js && node --check src/models/Dashboard.js && node --check src/types/dashboardKpi.js && node --check src/utils/apiResponse.js && node -e \"const contracts=require('./src'); const kpi=contracts.dashboardKpi.createDashboardKpi(); if(!contracts.dashboardKpi.isDashboardKpi(kpi)) process.exit(1); console.log(JSON.stringify(contracts.apiResponse.createSuccessResponse(kpi)));\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
