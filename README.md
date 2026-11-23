@@ -1,20 +1,61 @@
 # Smart Fleet and Store Transportation Management System
 
-This repository is the starting scaffold for a transportation management system, organized around an administration interface, a store-facing client, and a server.
+Group project (Fuchsius). Centralised platform to manage transportation between the company's three stores:
+bookings, vehicle allocation, trip planning, live GPS tracking, dashboards and reports.
 
-## Repository structure
+## Project structure
 
-```text
-client-admin/  Administration interface
-client-store/   Store-facing client
-server/        Backend application
-docs/          Project documentation, API documentation, requirements, and diagrams
+```
+smart-fleet-transport-system/
+├── client-admin/            React + Tailwind - Admin Dashboard
+├── client-store/            React + Tailwind - Store Manager / User Portal
+├── server/                  Node.js / Express / MongoDB backend
+│   ├── src/
+│   │   ├── config/          Database connection (db.js)
+│   │   ├── models/          Mongoose schemas (Vehicle, Booking, Trip, User...)
+│   │   ├── repositories/    Database queries for each model
+│   │   ├── services/        Business logic
+│   │   ├── controllers/     Handle the request and send the response
+│   │   ├── routes/          Express routes (mounted in routes/index.js)
+│   │   ├── middleware/      Error handling, auth, validation
+│   │   ├── utils/           Helpers (logger, asyncHandler)
+│   │   ├── app.js           Express app setup
+│   │   └── server.js        Entry point (connects DB, starts server)
+│   ├── .env.example         Template for .env
+│   └── package.json
+├── docs/
+└── README.md
 ```
 
-## Project status
+## Run the backend
 
-The repository currently contains the initial folder structure and a few placeholder files. Application features and development setup are not implemented yet.
+```bash
+cd server
+npm install
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+# edit .env and set MONGO_URI (local MongoDB or MongoDB Atlas)
+npm run dev
+```
 
-## Getting started
+Open http://localhost:5000/api/health - it should show `"status":"ok"` and `"database":"connected"`.
 
-There are no dependency manifests or run scripts in the repository yet, so the applications cannot be installed or started at this stage. Setup instructions will be added when the client and server tooling is in place.
+## How to add a backend feature (for the team)
+
+Keep one file per layer, named after the feature (example: bookings):
+
+1. `models/Booking.js` - Mongoose schema
+2. `repositories/bookingRepository.js` - queries only (find, create, update...)
+3. `services/bookingService.js` - business rules, uses the repository
+4. `controllers/bookingController.js` - reads `req`, calls the service, sends `res`
+5. `routes/bookingRoutes.js` - then add one line in `routes/index.js`:
+   `router.use("/bookings", bookingRoutes);`
+
+Rules:
+- Wrap async controllers with `asyncHandler` and `throw` errors; `middleware/errorHandler.js` sends them as JSON.
+- Success responses use `{ success: true, ... }`, errors use `{ success: false, message }`.
+- Never commit `.env`. Add new variables to `.env.example`.
+- Use `utils/logger.js` instead of `console.log` for server messages.
+
+## Git workflow
+
+Work on your own branch (`feature/<name>`), push it, and open a pull request. Do not push directly to `main`.
