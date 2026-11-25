@@ -1,9 +1,6 @@
-const {
-  sendError,
-  sendSuccess,
-} = require("../utils/apiResponse");
+import { sendSuccess } from "../utils/apiResponse.js";
 
-function createDashboardController({ dashboardService } = {}) {
+export function createDashboardController({ dashboardService } = {}) {
   if (!dashboardService || typeof dashboardService.getSummary !== "function") {
     throw new TypeError("dashboardService.getSummary must be provided.");
   }
@@ -11,19 +8,10 @@ function createDashboardController({ dashboardService } = {}) {
   return {
     async getSummary(request, response, next) {
       try {
-        const summary = await dashboardService.getSummary();
-        return sendSuccess(response, summary);
+        return sendSuccess(response, await dashboardService.getSummary());
       } catch (error) {
-        if (typeof next === "function") {
-          return next(error);
-        }
-
-        return sendError(response);
+        return next(error);
       }
     },
   };
 }
-
-module.exports = {
-  createDashboardController,
-};

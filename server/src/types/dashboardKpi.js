@@ -1,71 +1,56 @@
-const KPI_FIELDS = Object.freeze([
-  "totalVehicles",
-  "activeVehicles",
-  "pendingBookings",
-  "todaysTrips",
-  "delayedTrips",
-  "completedTrips",
+export const KPI_DEFINITIONS = Object.freeze([
+  {
+    id: "totalVehicles",
+    label: "Total vehicles",
+    category: "vehicles",
+    description: "Vehicles currently registered in the fleet",
+    valuePath: ["vehicles", "total"],
+  },
+  {
+    id: "todaysTrips",
+    label: "Today's trips",
+    category: "trips",
+    description: "Trips scheduled for today",
+    valuePath: ["trips", "today"],
+  },
+  {
+    id: "pendingBookings",
+    label: "Pending bookings",
+    category: "bookings",
+    description: "Bookings awaiting approval",
+    valuePath: ["bookings", "pending"],
+  },
+  {
+    id: "delayedTrips",
+    label: "Delayed trips",
+    category: "trips",
+    description: "Trips marked as delayed",
+    valuePath: ["trips", "delayed"],
+  },
+  {
+    id: "completedTrips",
+    label: "Completed trips",
+    category: "trips",
+    description: "Trips marked as completed",
+    valuePath: ["trips", "completed"],
+  },
 ]);
 
-const DEFAULT_DASHBOARD_KPI = Object.freeze({
-  totalVehicles: 0,
-  activeVehicles: 0,
-  pendingBookings: 0,
-  todaysTrips: 0,
-  delayedTrips: 0,
-  completedTrips: 0,
-});
-
-function assertKpiValues(values) {
-  if (values === null || typeof values !== "object" || Array.isArray(values)) {
-    throw new TypeError("Dashboard KPI values must be an object.");
-  }
-
-  for (const field of KPI_FIELDS) {
-    if (values[field] === undefined) {
-      continue;
-    }
-
-    if (!Number.isInteger(values[field]) || values[field] < 0) {
-      throw new TypeError(`${field} must be a non-negative integer.`);
-    }
-  }
+export function createDashboardKpis(data) {
+  return KPI_DEFINITIONS.map(({ valuePath, ...definition }) => ({
+    ...definition,
+    value: valuePath.reduce((value, key) => value[key], data),
+  }));
 }
 
-function createDashboardKpi(values = {}) {
-  assertKpiValues(values);
-
-  return KPI_FIELDS.reduce(
-    (kpis, field) => ({
-      ...kpis,
-      [field]:
-        values[field] === undefined
-          ? DEFAULT_DASHBOARD_KPI[field]
-          : values[field],
-    }),
-    {}
-  );
-}
-
-function isDashboardKpi(value) {
-  try {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-      return false;
+export function createDashboardData({ bookings, vehicles, trips }) {
+  const data = { bookings, vehicles, trips };
+  for (const [group, metrics] of Object.entries(data)) {
+    for (const [name, value] of Object.entries(metrics)) {
+      if (!Number.isInteger(value) || value < 0) {
+        throw new TypeError(`${group}.${name} must be a non-negative integer.`);
+      }
     }
-
-    assertKpiValues(value);
-
-    return KPI_FIELDS.every((field) =>
-      Object.prototype.hasOwnProperty.call(value, field)
-    );
-  } catch {
-    return false;
   }
+  return { ...data, kpis: createDashboardKpis(data) };
 }
-
-module.exports = {
-  KPI_FIELDS,
-  DEFAULT_DASHBOARD_KPI,
-  createDashboardKpi,
-  isDashboardKpi,
-};

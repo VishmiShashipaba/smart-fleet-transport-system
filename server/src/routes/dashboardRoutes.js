@@ -1,39 +1,14 @@
-const DASHBOARD_API_PREFIX = "/api";
-const DASHBOARD_SUMMARY_PATH = `${DASHBOARD_API_PREFIX}/dashboard/summary`;
+import { Router } from "express";
+import mongoose from "mongoose";
+import { createDashboardController } from "../controllers/dashboardController.js";
+import { createDashboardService } from "../services/dashboardService.js";
 
-function registerDashboardRoutes(
-  router,
-  dashboardController,
-  { apiPrefix = DASHBOARD_API_PREFIX } = {}
-) {
-  if (!router || typeof router.get !== "function") {
-    throw new TypeError("router.get must be provided.");
-  }
+const router = Router();
+const dashboardService = createDashboardService({
+  getModels: () => mongoose.models,
+});
+const dashboardController = createDashboardController({ dashboardService });
 
-  if (typeof apiPrefix !== "string" || apiPrefix.trim() === "") {
-    throw new TypeError("apiPrefix must be a non-empty string.");
-  }
+router.get("/summary", dashboardController.getSummary);
 
-  if (
-    !dashboardController ||
-    typeof dashboardController.getSummary !== "function"
-  ) {
-    throw new TypeError("dashboardController.getSummary must be provided.");
-  }
-
-  const normalizedPrefix = apiPrefix.startsWith("/")
-    ? apiPrefix.replace(/\/$/, "")
-    : `/${apiPrefix.replace(/\/$/, "")}`;
-
-  router.get(
-    `${normalizedPrefix}/dashboard/summary`,
-    dashboardController.getSummary.bind(dashboardController)
-  );
-
-  return router;
-}
-
-module.exports = {
-  DASHBOARD_SUMMARY_PATH,
-  registerDashboardRoutes,
-};
+export default router;

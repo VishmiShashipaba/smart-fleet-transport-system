@@ -1,5 +1,6 @@
 ﻿
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import api from '../services/api';
 
 import Footer from '../components/Footer';
 import KPICard from '../components/KPICard';
@@ -18,13 +19,13 @@ import StoreManagement from './storeManagement/StoreManagement';
 import VehicleManagement from './vehicleManagement/VehicleManagement';
 import ItemManagement from './itemManagement/ItemManagement';
 
-const kpis = [
-  { label: 'Total vehicles', value: '24', note: 'On the road now', tone: 'teal', icon: '🚗' },
-  { label: "Today's trips", value: '18', note: 'Scheduled today', tone: 'blue', icon: '🕒' },
-  { label: 'Pending bookings', value: '04', note: 'Needs review', tone: 'amber', icon: '📋' },
-  { label: 'Delayed trips', value: '02', note: 'Action needed', tone: 'red', icon: '!' },
-  { label: 'Completed trips', value: '11', note: 'Since 00:00', tone: 'teal', icon: '✓' },
-];
+const kpiPresentation = {
+  totalVehicles: { tone: 'teal', icon: '🚗' },
+  todaysTrips: { tone: 'blue', icon: '🕒' },
+  pendingBookings: { tone: 'amber', icon: '📋' },
+  delayedTrips: { tone: 'red', icon: '!' },
+  completedTrips: { tone: 'teal', icon: '✓' },
+};
 
 const bookings = [
   ['BK-1048', 'Colombo - Kandy', 'Colombo Central', 'Today, 08:30', 'Confirmed', 'green'],
@@ -41,6 +42,42 @@ const statusStyles = {
 export default function AdminDashboard() {
   const [activeItem, setActiveItem] = useState('Overview');
   const [bookingTab, setBookingTab] = useState('status');
+  const [dashboardKpis, setDashboardKpis] = useState(null);
+  const [dashboardError, setDashboardError] = useState('');
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    api.get('/dashboard/summary')
+      .then(({ data: response }) => {
+        if (
+          !response?.success ||
+          !Array.isArray(response.data?.kpis) ||
+          response.data.kpis.some(
+            (kpi) => typeof kpi.value !== 'number' || !Number.isFinite(kpi.value)
+          )
+        ) {
+          throw new Error('The dashboard API returned an invalid summary.');
+        }
+
+        if (active) setDashboardKpis(response.data.kpis);
+      })
+      .catch((error) => {
+        if (active) {
+          setDashboardError(
+            error.response?.data?.message || error.message || 'Unable to load dashboard metrics.'
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setDashboardLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const renderPage = () => {
 
@@ -129,7 +166,13 @@ export default function AdminDashboard() {
     }
 
     // Default Overview page
-    return <Overview />;
+    return (
+      <Overview
+        kpis={dashboardKpis}
+        loading={dashboardLoading}
+        error={dashboardError}
+      />
+    );
   };
 
   return (
@@ -154,7 +197,7 @@ export default function AdminDashboard() {
   );
 }
 
-function Overview() {
+function Overview({ kpis, loading, error }) {
   return (
     <>
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -173,8 +216,24 @@ function Overview() {
         className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5"
         aria-label="Key metrics"
       >
-        {kpis.map((kpi) => (
-          <KPICard key={kpi.label} {...kpi} />
+        {loading && (
+          <p className="col-span-full text-sm text-slate-500" role="status">
+            Loading dashboard metrics…
+          </p>
+        )}
+        {error && (
+          <p className="col-span-full text-sm text-red-700" role="alert">
+            {error}
+          </p>
+        )}
+        {kpis?.map((kpi) => (
+          <KPICard
+            key={kpi.id}
+            label={kpi.label}
+            value={kpi.value}
+            note={kpi.description}
+            {...kpiPresentation[kpi.id]}
+          />
         ))}
       </section>
 

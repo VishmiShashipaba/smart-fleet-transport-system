@@ -1,30 +1,24 @@
-const DEFAULT_SUCCESS_MESSAGE = "Dashboard summary retrieved successfully";
-const DEFAULT_ERROR_MESSAGE = "Something went wrong";
+export const DEFAULT_SUCCESS_MESSAGE =
+  "Dashboard summary retrieved successfully";
+export const DEFAULT_ERROR_MESSAGE = "Something went wrong";
 
 function assertMessage(message) {
-  if (typeof message !== "string" || message.trim().length === 0) {
+  if (typeof message !== "string" || !message.trim()) {
     throw new TypeError("message must be a non-empty string.");
   }
 }
 
-function createSuccessResponse(data, message = DEFAULT_SUCCESS_MESSAGE) {
+export function createSuccessResponse(
+  data,
+  message = DEFAULT_SUCCESS_MESSAGE
+) {
   assertMessage(message);
-
-  return {
-    success: true,
-    message,
-    data,
-  };
+  return { success: true, message, data };
 }
 
-function createErrorResponse(message = DEFAULT_ERROR_MESSAGE) {
+export function createErrorResponse(message = DEFAULT_ERROR_MESSAGE) {
   assertMessage(message);
-
-  return {
-    success: false,
-    message,
-    data: null,
-  };
+  return { success: false, message, data: null };
 }
 
 function assertStatusCode(statusCode) {
@@ -33,7 +27,7 @@ function assertStatusCode(statusCode) {
   }
 }
 
-function sendSuccess(
+export function sendSuccess(
   response,
   data,
   message = DEFAULT_SUCCESS_MESSAGE,
@@ -43,7 +37,7 @@ function sendSuccess(
   return response.status(statusCode).json(createSuccessResponse(data, message));
 }
 
-function sendError(
+export function sendError(
   response,
   message = DEFAULT_ERROR_MESSAGE,
   statusCode = 500
@@ -51,12 +45,3 @@ function sendError(
   assertStatusCode(statusCode);
   return response.status(statusCode).json(createErrorResponse(message));
 }
-
-module.exports = {
-  DEFAULT_SUCCESS_MESSAGE,
-  DEFAULT_ERROR_MESSAGE,
-  createSuccessResponse,
-  createErrorResponse,
-  sendSuccess,
-  sendError,
-};

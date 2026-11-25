@@ -1,15 +1,20 @@
-const Dashboard = require("./models/Dashboard");
-const { createDashboardController } = require("./controllers/dashboardController");
-const { registerDashboardRoutes } = require("./routes/dashboardRoutes");
-const { createDashboardService } = require("./services/dashboardService");
-const dashboardKpi = require("./types/dashboardKpi");
-const apiResponse = require("./utils/apiResponse");
-
-module.exports = {
-  Dashboard,
-  createDashboardController,
+export { default as Dashboard } from "./models/Dashboard.js";
+export {
+  DEFAULT_STATUS_VALUES,
   createDashboardService,
-  dashboardKpi,
-  apiResponse,
-  registerDashboardRoutes,
-};
+  normalizeStatus,
+} from "./services/dashboardService.js";
+export { createDashboardController } from "./controllers/dashboardController.js";
+export {
+  KPI_DEFINITIONS,
+  createDashboardData,
+  createDashboardKpis,
+} from "./types/dashboardKpi.js";
+export {
+  DEFAULT_SUCCESS_MESSAGE,
+  DEFAULT_ERROR_MESSAGE,
+  createSuccessResponse,
+  createErrorResponse,
+  sendSuccess,
+  sendError,
+} from "./utils/apiResponse.js";
