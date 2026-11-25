@@ -1,4 +1,4 @@
-export default function Navbar() {
+﻿export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
       <div className="flex h-16 items-center justify-between px-6">
@@ -23,7 +23,7 @@ export default function Navbar() {
             className="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
             aria-label="View notifications"
           >
-            ♧
+            ΓÖº
           </button>
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-300 text-xs font-bold text-orange-950">
             AU

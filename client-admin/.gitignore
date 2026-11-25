@@ -1,2 +1,13 @@
+# Dependencies
 node_modules/
+
+# Production build outputs
 dist/
+dist-ssr/
+
+# Local env files
+.env
+.env.local
+
+# Logs
+*.log
