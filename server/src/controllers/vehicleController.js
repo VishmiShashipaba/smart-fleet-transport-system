@@ -10,7 +10,42 @@ import {
 } from '../services/vehicleService.js';
 
 /**
- * @desc    Get count of active vehicles (Sprint 1 & Sprint 2 Feature)
+ * Helper to handle errors gracefully with proper HTTP status codes
+ */
+const handleError = (res, error, defaultMessage = 'Internal Server Error') => {
+  // MongoDB duplicate key error (code 11000)
+  if (error.code === 11000 || error.message?.includes('duplicate key')) {
+    return res.status(400).json({
+      success: false,
+      message: 'A vehicle with this registration plate already exists in the fleet.'
+    });
+  }
+
+  // Mongoose validation or casting error
+  if (error.name === 'ValidationError') {
+    const messages = Object.values(error.errors || {}).map(e => e.message);
+    return res.status(400).json({
+      success: false,
+      message: messages.join(' ') || 'Validation error'
+    });
+  }
+
+  if (error.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: `Invalid format for identifier: ${error.value}`
+    });
+  }
+
+  // User/Business Logic validation errors
+  return res.status(400).json({
+    success: false,
+    message: error.message || defaultMessage
+  });
+};
+
+/**
+ * @desc    Get count of active vehicles (Sprint 1, 2, 3 Feature)
  * @route   GET /api/vehicles/active-count
  */
 export const getActiveVehiclesCount = async (req, res) => {
@@ -26,11 +61,7 @@ export const getActiveVehiclesCount = async (req, res) => {
       }
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to retrieve active vehicles count',
-      error: error.message
-    });
+    return handleError(res, error, 'Failed to retrieve active vehicles count');
   }
 };
 
@@ -48,11 +79,7 @@ export const getAllVehicles = async (req, res) => {
       data: result.data
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch vehicles',
-      error: error.message
-    });
+    return handleError(res, error, 'Failed to fetch vehicles');
   }
 };
 
@@ -77,11 +104,7 @@ export const getVehicleById = async (req, res) => {
       data: vehicle
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch vehicle',
-      error: error.message
-    });
+    return handleError(res, error, 'Failed to fetch vehicle');
   }
 };
 
@@ -96,7 +119,7 @@ export const createVehicle = async (req, res) => {
     if (!regNumber || !makeModel || !maxWeightKg || !maxVolumeM3 || !maxPallets) {
       return res.status(400).json({
         success: false,
-        message: 'Required fields missing: regNumber, makeModel, maxWeightKg, maxVolumeM3, maxPallets are mandatory.'
+        message: 'Mandatory fields missing: regNumber, makeModel, maxWeightKg, maxVolumeM3, maxPallets are required.'
       });
     }
 
@@ -108,10 +131,7 @@ export const createVehicle = async (req, res) => {
       data: result.data
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message || 'Failed to create vehicle'
-    });
+    return handleError(res, error, 'Failed to register vehicle');
   }
 };
 
@@ -138,15 +158,12 @@ export const updateVehicle = async (req, res) => {
       data: result.data
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Failed to update vehicle'
-    });
+    return handleError(res, error, 'Failed to update vehicle');
   }
 };
 
 /**
- * @desc    Sprint 2: Update Vehicle Status (Trip Allocation & Dispatch)
+ * @desc    Update Vehicle Status (Trip Allocation & Dispatch)
  * @route   PATCH /api/vehicles/:id/status
  */
 export const updateVehicleStatus = async (req, res) => {
@@ -177,15 +194,12 @@ export const updateVehicleStatus = async (req, res) => {
       data: result.data
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    return handleError(res, error, 'Failed to update vehicle status');
   }
 };
 
 /**
- * @desc    Sprint 2: Capacity Validation Engine
+ * @desc    Capacity Validation Engine
  * @route   POST /api/vehicles/:id/check-capacity
  */
 export const validateVehicleCapacity = async (req, res) => {
@@ -212,11 +226,7 @@ export const validateVehicleCapacity = async (req, res) => {
       data: validation
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to perform capacity validation',
-      error: error.message
-    });
+    return handleError(res, error, 'Failed to perform capacity validation');
   }
 };
 
@@ -242,9 +252,6 @@ export const deleteVehicle = async (req, res) => {
       message: `Vehicle ${result.data.regNumber} deleted successfully from fleet`
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message || 'Failed to delete vehicle'
-    });
+    return handleError(res, error, 'Failed to delete vehicle');
   }
 };
