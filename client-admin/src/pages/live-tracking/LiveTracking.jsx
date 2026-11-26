@@ -1,5 +1,5 @@
 ﻿
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import KpiCard from "../../components/tracking/KpiCard";
 import FleetMap from "../../components/tracking/FleetMap";
 import VehicleList from "../../components/tracking/VehicleList";
@@ -35,6 +35,12 @@ const LiveTracking = () => {
   const [picking, setPicking] = useState(false);
 
   const kpis = useMemo(() => computeKpis(vehicles), [vehicles]);
+
+  useEffect(() => {
+    if (vehicles.length && !vehicles.some((vehicle) => vehicle.id === selectedId)) {
+      setSelectedId(vehicles[0].id);
+    }
+  }, [selectedId, vehicles]);
 
   const filtered = vehicles.filter((v) => {
     if (filter === "trip") return v.status !== "idle";

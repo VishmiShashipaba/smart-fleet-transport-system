@@ -5,6 +5,8 @@ export {
   normalizeStatus,
 } from "./services/dashboardService.js";
 export { createDashboardController } from "./controllers/dashboardController.js";
+export { createTrackingController } from "./controllers/trackingController.js";
+export { createTrackingService } from "./services/trackingService.js";
 export {
   KPI_DEFINITIONS,
   createDashboardData,
