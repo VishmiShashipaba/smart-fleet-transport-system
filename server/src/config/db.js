@@ -1,22 +1,21 @@
 import mongoose from 'mongoose';
 
 const connectDB = async () => {
-  const uri = process.env.MONGODB_URI;
+  // Support both MONGO_URI (team standard) and MONGODB_URI
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
   try {
-    // If no URI provided, attempt local MongoDB with a short 3-second timeout
-    const targetUri = uri || 'mongodb://localhost:27017/smart-fleet-transport';
+    const targetUri = uri || 'mongodb://localhost:27017/smart_fleet';
     
     const conn = await mongoose.connect(targetUri, {
-      serverSelectionTimeoutMS: 3000 // Fast timeout so server doesn't freeze
+      serverSelectionTimeoutMS: 5000
     });
     console.log(`[Database] MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.warn(`\n⚠️  [Database Notice] Could not connect to MongoDB: ${error.message}`);
-    console.warn('👉 The server is still RUNNING in in-memory mode!');
-    console.warn('👉 When your friend provides the shared database URI, add MONGODB_URI to your .env file.\n');
+    console.warn('👉 The server is running in in-memory fallback mode.');
+    console.warn('👉 Check network connection or ensure 0.0.0.0/0 is whitelisted in MongoDB Atlas.\n');
   }
 };
 
 export default connectDB;
-
