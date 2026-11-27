@@ -15,6 +15,7 @@ export default function CreateBooking({
       destination: "",
       date: "",
       time: "",
+      cargoRequiredKg: "",
       vehicle: "",
     }
   );
@@ -30,7 +31,18 @@ export default function CreateBooking({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreate(formData);
+
+    const cargoWeight = Number(formData.cargoRequiredKg);
+
+    if (!Number.isFinite(cargoWeight) || cargoWeight < 0) {
+      alert("Please enter a valid cargo weight.");
+      return;
+    }
+
+    onCreate({
+      ...formData,
+      cargoRequiredKg: cargoWeight,
+    });
   };
 
   const inputClass =
@@ -39,7 +51,6 @@ export default function CreateBooking({
   return (
     <div className="min-h-screen w-full bg-[#f5f7fa] p-8 max-md:p-4">
       <div className="mx-auto max-w-5xl">
-
         <p className="mb-3 text-xs tracking-wider text-gray-400">
           OPERATIONS / BOOKINGS / {isEditing ? "EDIT BOOKING" : "CREATE BOOKING"}
         </p>
@@ -65,7 +76,6 @@ export default function CreateBooking({
           </h2>
 
           <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
                 Requester Name *
@@ -150,23 +160,44 @@ export default function CreateBooking({
               />
             </div>
 
+            {/* CARGO WEIGHT */}
+            <div className="col-span-2 max-md:col-span-1">
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Cargo Weight (kg) *
+              </label>
+
+              <input
+                required
+                type="number"
+                min="0"
+                step="0.1"
+                name="cargoRequiredKg"
+                value={formData.cargoRequiredKg}
+                onChange={handleChange}
+                placeholder="Enter required cargo weight in kilograms"
+                className={inputClass}
+              />
+
+              <p className="mt-1 text-xs text-gray-400">
+                Enter the total weight of goods that need to be transported.
+              </p>
+            </div>
+
             <div className="col-span-2 max-md:col-span-1">
               <label className="mb-2 block text-sm font-semibold text-gray-700">
                 Vehicle (Optional)
               </label>
               <input
                 name="vehicle"
-                value={formData.vehicle}
+                value={formData.vehicle || ""}
                 onChange={handleChange}
                 placeholder="Enter vehicle registration number"
                 className={inputClass}
               />
             </div>
-
           </div>
 
           <div className="mt-8 flex justify-end gap-3 border-t border-gray-100 pt-6 max-sm:flex-col">
-
             <button
               type="button"
               onClick={onCancel}
@@ -181,7 +212,6 @@ export default function CreateBooking({
             >
               {isEditing ? "Update Booking" : "Create Booking"}
             </button>
-
           </div>
         </form>
       </div>

@@ -1,79 +1,94 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { BookingBadge, StatCard } from "./BookingShared";
+import {
+  getAllBookings,
+  updateBooking,
+} from "../../services/bookingService";
 
-const initialBookings = [
-  {
-    id: "BK-1048",
-    route: "Colombo → Kandy",
-    store: "Colombo Central",
-    requester: "N. Perera",
-    pickup: "Today, 08:30",
-    vehicle: "WP CAB 4821",
-    status: "Confirmed",
-  },
-  {
-    id: "BK-1047",
-    route: "Galle → Colombo",
-    store: "Galle Store",
-    requester: "M. Fernando",
-    pickup: "Today, 09:15",
-    vehicle: "Not assigned",
-    status: "Waiting for Approval",
-  },
-  {
-    id: "BK-1046",
-    route: "Kandy → Colombo",
-    store: "Kandy Branch",
-    requester: "A. Jayasinghe",
-    pickup: "Today, 10:00",
-    vehicle: "WP CAA 1942",
-    status: "On the Way",
-  },
-  {
-    id: "BK-1045",
-    route: "Colombo → Galle",
-    store: "Colombo Central",
-    requester: "D. Wijesinghe",
-    pickup: "Today, 11:30",
-    vehicle: "Not assigned",
-    status: "Needs Vehicle",
-  },
-  {
-    id: "BK-1044",
-    route: "Galle → Kandy",
-    store: "Galle Store",
-    requester: "K. De Silva",
-    pickup: "Today, 13:00",
-    vehicle: "WP CBF 5602",
-    status: "Confirmed",
-  },
-  {
-    id: "BK-1043",
-    route: "Kandy → Galle",
-    store: "Kandy Branch",
-    requester: "T. Peris",
-    pickup: "Today, 14:15",
-    vehicle: "WP CAB 1820",
-    status: "Confirmed",
-  },
-  {
-    id: "BK-1042",
-    route: "Colombo → Kandy",
-    store: "Colombo Central",
-    requester: "R. Senanayake",
-    pickup: "Today, 15:00",
-    vehicle: "Not assigned",
-    status: "Waiting for Approval",
-  },
-];
+const backendToUIStatus = {
+  Pending: "Waiting for Approval",
+  Approved: "Confirmed",
+  "Vehicle Assigned": "Confirmed",
+  "In Transit": "On the Way",
+  Completed: "Completed",
+  Rejected: "Rejected",
+};
+
+const uiToBackendStatus = {
+  "Waiting for Approval": "Pending",
+  Confirmed: "Approved",
+  "On the Way": "In Transit",
+  "Needs Vehicle": "Pending",
+  Completed: "Completed",
+  Rejected: "Rejected",
+};
+
+const formatPickup = (date, time) => {
+  if (!date) return "Not available";
+
+  const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString(
+    "en-GB",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  );
+
+  return `${formattedDate}, ${time || ""}`;
+};
 
 export default function BookingStatus() {
-  const [bookings, setBookings] = useState(initialBookings);
+  const [bookings, setBookings] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
 
+  // Fetch bookings from backend
+  const fetchBookings = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await getAllBookings();
+
+      const records = Array.isArray(response.data)
+        ? response.data
+        : [];
+
+      const formattedBookings = records.map((booking) => ({
+        id: booking._id,
+        bookingCode: `BK-${String(booking._id).slice(-4).toUpperCase()}`,
+        route: `${booking.pickupLocation || booking.origin || booking.store} → ${booking.destination || booking.to}`,
+        store: booking.storeName || booking.store || "N/A",
+        requester: booking.requester || "N/A",
+        pickup: formatPickup(booking.date, booking.time),
+        vehicle: booking.vehicle || "Not assigned",
+        status: backendToUIStatus[booking.status] || "Waiting for Approval",
+      }));
+
+      setBookings(formattedBookings);
+    } catch (err) {
+      console.error("Failed to load bookings:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to load bookings. Please check the backend connection."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
+
+  // Clear success message automatically
   useEffect(() => {
     if (!message) return;
 
@@ -84,21 +99,59 @@ export default function BookingStatus() {
     return () => window.clearTimeout(timer);
   }, [message]);
 
-  const updateStatus = (id, newStatus) => {
-    setBookings((previousBookings) =>
-      previousBookings.map((booking) =>
-        booking.id === id
-          ? { ...booking, status: newStatus }
-          : booking
-      )
-    );
+  // Update booking status
+  const updateStatus = async (id, newStatus) => {
+    try {
+      setUpdatingId(id);
+      setError("");
+      setMessage("");
 
-    setMessage(`${id} status updated successfully.`);
+      const backendStatus = uiToBackendStatus[newStatus];
+
+      if (!backendStatus) {
+        throw new Error(`Invalid status: ${newStatus}`);
+      }
+
+      console.log("Updating booking:", id);
+      console.log("Sending backend status:", backendStatus);
+
+      const response = await updateBooking(id, {
+        status: backendStatus,
+      });
+
+      console.log("Backend update response:", response);
+
+      if (
+        response.success &&
+        response.data?.status === backendStatus
+      ) {
+        await fetchBookings();
+        setMessage("Booking status updated successfully.");
+      } else {
+        throw new Error(
+          "Backend did not confirm the status update."
+        );
+      }
+    } catch (err) {
+      console.error("Failed to update booking:", err);
+
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to update booking status."
+      );
+
+      await fetchBookings();
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
+  // Search and filter
   const filtered = bookings.filter((booking) => {
     const searchText = `
       ${booking.id}
+      ${booking.bookingCode}
       ${booking.route}
       ${booking.store}
       ${booking.requester}
@@ -106,6 +159,7 @@ export default function BookingStatus() {
     `.toLowerCase();
 
     const matchesSearch = searchText.includes(search.toLowerCase());
+
     const matchesFilter =
       filter === "All" || booking.status === filter;
 
@@ -121,17 +175,28 @@ export default function BookingStatus() {
         <div className="mx-auto max-w-[1600px] p-8 max-lg:p-6 max-md:p-4">
 
           <p className="mb-3 text-xs tracking-wider text-gray-400">
-            OPERATIONS / BOOKINGS / HISTORY
+            OPERATIONS / BOOKINGS / STATUS
           </p>
 
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
-              Booking History
-            </h1>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-[#172d3b] max-md:text-2xl">
+                Booking Status
+              </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
-              View store booking requests and manage their transportation status.
-            </p>
+              <p className="mt-2 text-sm text-gray-500">
+                View store booking requests and manage their transportation status.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={fetchBookings}
+              disabled={loading}
+              className="rounded-lg bg-[#315b63] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24464d] disabled:opacity-50"
+            >
+              {loading ? "Loading..." : "Refresh Bookings"}
+            </button>
           </div>
 
           {message && (
@@ -140,6 +205,15 @@ export default function BookingStatus() {
               className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
             >
               ✓ {message}
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
+              {error}
             </div>
           )}
 
@@ -208,7 +282,9 @@ export default function BookingStatus() {
                 >
                   <option value="All">All Statuses</option>
                   <option value="Confirmed">Confirmed</option>
-                  <option value="Waiting for Approval">Waiting for Approval</option>
+                  <option value="Waiting for Approval">
+                    Waiting for Approval
+                  </option>
                   <option value="On the Way">On the Way</option>
                   <option value="Needs Vehicle">Needs Vehicle</option>
                   <option value="Completed">Completed</option>
@@ -230,7 +306,10 @@ export default function BookingStatus() {
                       "STATUS",
                       "UPDATE STATUS",
                     ].map((heading) => (
-                      <th key={heading} className="px-5 py-5 font-semibold">
+                      <th
+                        key={heading}
+                        className="px-5 py-5 font-semibold"
+                      >
                         {heading}
                       </th>
                     ))}
@@ -238,70 +317,81 @@ export default function BookingStatus() {
                 </thead>
 
                 <tbody>
-                  {filtered.map((booking) => (
-                    <tr
-                      key={booking.id}
-                      className="border-b border-gray-100 transition hover:bg-gray-50"
-                    >
-                      <td className="px-5 py-5">
-                        <p className="text-sm font-bold text-[#203542]">
-                          {booking.id}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-400">
-                          {booking.route}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.store}
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.requester}
-                      </td>
-
-                      <td className="px-5 py-5 text-sm text-gray-600">
-                        {booking.pickup}
-                      </td>
-
+                  {loading ? (
+                    <tr>
                       <td
-                        className={`px-5 py-5 text-sm ${
-                          booking.vehicle === "Not assigned"
-                            ? "font-medium text-orange-600"
-                            : "text-gray-600"
-                        }`}
+                        colSpan="7"
+                        className="p-12 text-center text-sm text-gray-400"
                       >
-                        {booking.vehicle}
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <BookingBadge status={booking.status} />
-                      </td>
-
-                      <td className="px-5 py-5">
-                        <select
-                          value={booking.status}
-                          onChange={(e) =>
-                            updateStatus(booking.id, e.target.value)
-                          }
-                          aria-label={`Update status for ${booking.id}`}
-                          className="max-w-[175px] rounded-md border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none transition focus:border-[#315b63] focus:ring-2 focus:ring-teal-100"
-                        >
-                          <option value="Waiting for Approval">
-                            Waiting for Approval
-                          </option>
-                          <option value="Confirmed">Confirmed</option>
-                          <option value="On the Way">On the Way</option>
-                          <option value="Needs Vehicle">Needs Vehicle</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Rejected">Rejected</option>
-                        </select>
+                        Loading bookings...
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filtered.map((booking) => (
+                      <tr
+                        key={booking.id}
+                        className="border-b border-gray-100 transition hover:bg-gray-50"
+                      >
+                        <td className="px-5 py-5">
+                          <p className="text-sm font-bold text-[#203542]">
+                            {booking.bookingCode}
+                          </p>
 
-                  {filtered.length === 0 && (
+                          <p className="mt-1 text-xs text-gray-400">
+                            {booking.route}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-5 text-sm text-gray-600">
+                          {booking.store}
+                        </td>
+
+                        <td className="px-5 py-5 text-sm text-gray-600">
+                          {booking.requester}
+                        </td>
+
+                        <td className="px-5 py-5 text-sm text-gray-600">
+                          {booking.pickup}
+                        </td>
+
+                        <td
+                          className={`px-5 py-5 text-sm ${
+                            booking.vehicle === "Not assigned"
+                              ? "font-medium text-orange-600"
+                              : "text-gray-600"
+                          }`}
+                        >
+                          {booking.vehicle}
+                        </td>
+
+                        <td className="px-5 py-5">
+                          <BookingBadge status={booking.status} />
+                        </td>
+
+                        <td className="px-5 py-5">
+                          <select
+                            value={booking.status}
+                            disabled={updatingId === booking.id}
+                            onChange={(e) =>
+                              updateStatus(booking.id, e.target.value)
+                            }
+                            aria-label={`Update status for ${booking.bookingCode}`}
+                            className="max-w-[175px] rounded-md border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none transition focus:border-[#315b63] focus:ring-2 focus:ring-teal-100 disabled:opacity-50"
+                          >
+                            <option value="Waiting for Approval">
+                              Waiting for Approval
+                            </option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="On the Way">On the Way</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Rejected">Rejected</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+
+                  {!loading && filtered.length === 0 && (
                     <tr>
                       <td
                         colSpan="7"
@@ -332,36 +422,6 @@ export default function BookingStatus() {
                   Clear filters
                 </button>
               )}
-            </div>
-          </section>
-
-          <section className="mt-7 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 text-xs font-bold text-blue-600">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />
-              LIVE TRIP UPDATE
-            </div>
-
-            <h3 className="text-lg font-bold text-[#203542]">
-              Current Trip Location
-            </h3>
-
-            <p className="mt-3 text-sm text-gray-500">
-              Vehicle <b className="text-gray-700">WP CAA 1942</b> is on the way to Colombo.
-              Expected arrival: <b className="text-emerald-600">02:15 PM</b>.
-            </p>
-
-            <div className="mt-9 flex items-center">
-              <span className="h-3 w-3 rounded-full bg-blue-600" />
-              <span className="h-1 flex-1 bg-blue-500" />
-              <span className="h-4 w-4 rounded-full border-[3px] border-blue-600 bg-white" />
-              <span className="h-1 flex-1 bg-gray-200" />
-              <span className="h-3 w-3 rounded-full bg-gray-300" />
-            </div>
-
-            <div className="mt-3 flex justify-between text-xs text-gray-400">
-              <span>Kandy (Origin)</span>
-              <span>Near Warakapola</span>
-              <span>Colombo Central</span>
             </div>
           </section>
 

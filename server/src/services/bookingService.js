@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import bookingRepository from "../repositories/bookingRepository.js";
 
@@ -11,7 +12,6 @@ const BOOKING_STATUSES = [
 ];
 
 const createBooking = async (bookingData) => {
-  // Validate required fields
   const requiredFields = [
     "requester",
     "store",
@@ -19,7 +19,6 @@ const createBooking = async (bookingData) => {
     "destination",
     "date",
     "time",
-    "vehicle",
   ];
 
   for (const field of requiredFields) {
@@ -30,8 +29,21 @@ const createBooking = async (bookingData) => {
     }
   }
 
-  // Create booking
-  return await bookingRepository.create(bookingData);
+  const cargoRequiredKg = Number(bookingData.cargoRequiredKg ?? 0);
+
+  if (!Number.isFinite(cargoRequiredKg) || cargoRequiredKg < 0) {
+    const error = new Error("Cargo weight must be zero or greater");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const data = {
+    ...bookingData,
+    cargoRequiredKg,
+    vehicle: bookingData.vehicle?.trim() || "Not Assigned",
+  };
+
+  return await bookingRepository.create(data);
 };
 
 const getAllBookings = async (filters = {}) => {
@@ -71,7 +83,6 @@ const updateBooking = async (id, updateData) => {
     throw error;
   }
 
-  // Only allow these fields to be updated
   const allowedFields = [
     "requester",
     "store",
@@ -79,6 +90,7 @@ const updateBooking = async (id, updateData) => {
     "destination",
     "date",
     "time",
+    "cargoRequiredKg",
     "vehicle",
     "status",
   ];
@@ -91,7 +103,6 @@ const updateBooking = async (id, updateData) => {
     }
   }
 
-  // Validate status
   if (
     filteredData.status &&
     !BOOKING_STATUSES.includes(filteredData.status)
@@ -99,6 +110,18 @@ const updateBooking = async (id, updateData) => {
     const error = new Error("Invalid booking status");
     error.statusCode = 400;
     throw error;
+  }
+
+  if (filteredData.cargoRequiredKg !== undefined) {
+    const cargo = Number(filteredData.cargoRequiredKg);
+
+    if (!Number.isFinite(cargo) || cargo < 0) {
+      const error = new Error("Cargo weight must be zero or greater");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    filteredData.cargoRequiredKg = cargo;
   }
 
   return await bookingRepository.updateById(id, filteredData);

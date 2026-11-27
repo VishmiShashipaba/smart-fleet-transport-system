@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const bookingSchema = new mongoose.Schema(
@@ -36,9 +37,19 @@ const bookingSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Required cargo weight in kilograms
+    cargoRequiredKg: {
+      type: Number,
+      required: true,
+      min: 0,
+      default: 0,
+    },
+
     vehicle: {
       type: String,
       required: true,
+      default: "Not Assigned",
+      trim: true,
     },
 
     status: {

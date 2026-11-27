@@ -5,66 +5,35 @@ import { useAuth } from "../../context/AuthContext";
 import "./login.css";
 
 export default function Login() {
-  const [isSignup, setIsSignup] = useState(false);
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
-    if (!username.trim() || !password) {
-      setError("Please enter your username and password.");
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
       return;
     }
 
-    if (isSignup) {
-      if (password.length < 6) {
-        setError("Password must contain at least 6 characters.");
-        return;
-      }
+    setLoading(true);
 
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
-        return;
-      }
+    const result = await login(email, password);
 
-      const result = register(username, password);
+    setLoading(false);
 
-      if (result.success) {
-        setSuccess("Account created successfully. You can now sign in.");
-        setIsSignup(false);
-        setPassword("");
-        setConfirmPassword("");
-      } else {
-        setError(result.message);
-      }
-
-      return;
-    }
-
-    if (login(username, password)) {
+    if (result.success) {
       navigate("/admin", { replace: true });
     } else {
-      setError("Invalid username or password.");
+      setError(result.message);
     }
-  };
-
-  const switchMode = () => {
-    setIsSignup(!isSignup);
-    setUsername("");
-    setPassword("");
-    setConfirmPassword("");
-    setError("");
-    setSuccess("");
   };
 
   return (
@@ -78,28 +47,24 @@ export default function Login() {
 
         <p className="login-welcome">SMART FLEET MANAGEMENT</p>
 
-        <h1>{isSignup ? "Create Account" : "Welcome Back"}</h1>
+        <h1>Welcome Back</h1>
 
         <p className="login-subtitle">
-          {isSignup
-            ? "Create your account to get started."
-            : "Sign in to access your dashboard."}
+          Sign in to access the Admin Dashboard.
         </p>
 
-        {error && <div className="login-message login-error">{error}</div>}
-
-        {success && (
-          <div className="login-message login-success">{success}</div>
+        {error && (
+          <div className="login-message login-error">{error}</div>
         )}
 
         <div className="login-field">
-          <label htmlFor="username">Username</label>
+          <label htmlFor="email">Admin Email</label>
           <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your username"
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Enter admin email"
             autoComplete="username"
             required
           />
@@ -115,7 +80,7 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              autoComplete={isSignup ? "new-password" : "current-password"}
+              autoComplete="current-password"
               required
             />
 
@@ -129,49 +94,18 @@ export default function Login() {
           </div>
         </div>
 
-        {isSignup && (
-          <div className="login-field">
-            <label htmlFor="confirmPassword">Confirm Password</label>
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm your password"
-              autoComplete="new-password"
-              required
-            />
-          </div>
-        )}
-
-        <button type="submit" className="login-submit">
-          {isSignup ? "Create Account" : "Sign In"}
+        <button
+          type="submit"
+          className="login-submit"
+          disabled={loading}
+        >
+          {loading ? "Signing In..." : "Sign In"}
           <span>→</span>
         </button>
 
-        <div className="login-switch">
-          {isSignup ? (
-            <>
-              Already have an account?{" "}
-              <button type="button" onClick={switchMode}>
-                Sign In
-              </button>
-            </>
-          ) : (
-            <>
-              Don't have an account?{" "}
-              <button type="button" onClick={switchMode}>
-                Sign Up
-              </button>
-            </>
-          )}
-        </div>
-
-        {!isSignup && (
-          <p className="login-demo">
-            Demo Admin: <strong>admin</strong> / <strong>admin123</strong>
-          </p>
-        )}
+        <p className="login-footer">
+          Authorized administrators only.
+        </p>
       </form>
 
       <p className="login-footer">

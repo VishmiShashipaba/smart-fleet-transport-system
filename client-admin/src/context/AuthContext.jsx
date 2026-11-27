@@ -1,121 +1,67 @@
 
 import { createContext, useContext, useState } from "react";
+import axios from "axios";
 
 const AuthContext = createContext(null);
 
-const DEMO_USER = {
-  username: "admin",
-  email: "admin@smartfleet.com",
-  password: "admin123",
-  name: "Admin",
-};
-
-const STORAGE_KEY = "sf_user";
-const USERS_KEY = "sf_registered_users";
-
-function readStorage(key, fallback = null) {
-  try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => readStorage(STORAGE_KEY));
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("sf_user")) || null;
+    } catch {
+      return null;
+    }
+  });
 
-  const getRegisteredUsers = () => {
-    return readStorage(USERS_KEY, []);
-  };
+  const login = async (email, password) => {
+    try {
+      const response = await axios.post(`${API_URL}/auth/login`, {
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-  const login = (username, password) => {
-    const identifier = username.trim().toLowerCase();
+      const { token, user: loggedUser } = response.data;
 
-    // Admin demo login
-    if (
-      (identifier === DEMO_USER.username ||
-        identifier === DEMO_USER.email) &&
-      password === DEMO_USER.password
-    ) {
-      const loggedUser = {
-        username: DEMO_USER.username,
-        email: DEMO_USER.email,
-        name: DEMO_USER.name,
-      };
+      if (loggedUser.role !== "admin") {
+        return {
+          success: false,
+          message: "Access denied. Admin account required.",
+        };
+      }
+
+      localStorage.setItem("sf_token", token);
+      localStorage.setItem("sf_user", JSON.stringify(loggedUser));
 
       setUser(loggedUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(loggedUser));
-      return true;
+
+      return { success: true };
+    } catch (error) {
+      console.error("Admin login error:", error);
+
+      return {
+        success: false,
+        message:
+          error.response?.data?.message ||
+          "Unable to connect to the backend server.",
+      };
     }
-
-    // Registered user login
-    const registeredUsers = getRegisteredUsers();
-
-    const account = registeredUsers.find(
-      (item) =>
-        item.username.toLowerCase() === identifier &&
-        item.password === password
-    );
-
-    if (!account) return false;
-
-    const loggedUser = {
-      username: account.username,
-      name: account.username,
-    };
-
-    setUser(loggedUser);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(loggedUser));
-
-    return true;
-  };
-
-  const register = (username, password) => {
-    const cleanUsername = username.trim();
-
-    if (!cleanUsername || !password) {
-      return { success: false, message: "Please fill in all fields." };
-    }
-
-    if (cleanUsername.toLowerCase() === DEMO_USER.username) {
-      return { success: false, message: "This username is already taken." };
-    }
-
-    const registeredUsers = getRegisteredUsers();
-
-    const alreadyExists = registeredUsers.some(
-      (item) => item.username.toLowerCase() === cleanUsername.toLowerCase()
-    );
-
-    if (alreadyExists) {
-      return { success: false, message: "Username already exists." };
-    }
-
-    const newUser = {
-      username: cleanUsername,
-      password,
-    };
-
-    const updatedUsers = [...registeredUsers, newUser];
-
-    localStorage.setItem(USERS_KEY, JSON.stringify(updatedUsers));
-
-    return { success: true };
   };
 
   const logout = () => {
+    localStorage.removeItem("sf_token");
+    localStorage.removeItem("sf_user");
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated: !!user,
+        isAuthenticated: !!user && user.role === "admin",
         login,
-        register,
         logout,
       }}
     >
@@ -125,11 +71,11 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
+  const context = useContext(AuthContext);
 
-  if (!ctx) {
-    throw new Error("useAuth must be used inside <AuthProvider>");
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
-  return ctx;
+  return context;
 }
