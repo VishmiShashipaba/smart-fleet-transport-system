@@ -1,29 +1,28 @@
-﻿// Tests for tripReportController.js (Oshani - Backend Sprint 2)
+// Tests for tripReportController.js (Oshani - Backend Sprint 2)
 // No database needed: a fake repository and a fixed "now" time are used.
-// Trips look exactly like documents of the Trip model (date + departureTime + arrivalTime + status).
-//
-// Run:  npm test      (or)  node --test src/controllers/tripReportController.test.js
+// Run from the project folder with:
+//   node --test server/src/controllers/tripReportController.test.js
 
-import test from "node:test";
-import assert from "node:assert";
-import { createTripReportController, toTripTimes } from "./tripReportController.js";
+const test = require("node:test");
+const assert = require("node:assert");
+const { createTripReportController } = require("./tripReportController");
 
-// "Now" = 20 Nov 2026, 12:00 Sri Lanka time
-const NOW = new Date("2026-11-20T12:00:00+05:30");
+const NOW = new Date("2026-11-20T12:00:00");
 
-// A Trip document like the ones saved by the admin Trip Planning screen
-function tripDoc(id, departureTime, arrivalTime, status = "Planned", extra = {}) {
-  return { _id: id, date: "2026-11-20", departureTime, arrivalTime, origin: "Colombo", destination: "Kandy", vehicleId: "WP CAB 4821", status, ...extra };
-}
-const at = (time) => new Date(`2026-11-20T${time}:00+05:30`);
-
+// Sample trips (Colombo → Kandy style times)
 const trips = {
-  late60: tripDoc("T1", "09:00", "11:00", "In progress"), // should have arrived 11:00 ΓåÆ 60 min late at 12:00
-  lateStart: tripDoc("T2", "11:30", "14:00", "Planned"), // should have left 11:30 ΓåÆ 30 min late start
-  onRoad: tripDoc("T3", "10:00", "13:00", "In progress"), // arrives 13:00 ΓåÆ not late
-  inGrace: tripDoc("T4", "08:00", "11:50", "In progress"), // 10 min past arrival ΓåÆ inside 15 min grace
-  doneOnTime: tripDoc("T5", "06:00", "09:00", "Completed", { updatedAt: at("09:05") }), // 5 min late ΓåÆ on time
-  doneLate: tripDoc("T6", "07:00", "10:00", "Completed", { updatedAt: at("10:45") }), // 45 min late ΓåÆ late
+  // started 09:00, should arrive 11:00, still on the road at 12:00 → 60 min late
+  late60: { _id: "T1", plannedStart: "2026-11-20T09:00:00", plannedEnd: "2026-11-20T11:00:00", actualStart: "2026-11-20T09:00:00" },
+  // should have started 11:30, not started at 12:00 → 30 min late start
+  lateStart: { _id: "T2", plannedStart: "2026-11-20T11:30:00", plannedEnd: "2026-11-20T14:00:00" },
+  // on the road, should arrive 13:00 → not late
+  onRoad: { _id: "T3", plannedStart: "2026-11-20T10:00:00", plannedEnd: "2026-11-20T13:00:00", actualStart: "2026-11-20T10:00:00" },
+  // 10 min past ETA → inside the 15 min grace time → not delayed
+  inGrace: { _id: "T4", plannedStart: "2026-11-20T08:00:00", plannedEnd: "2026-11-20T11:50:00", actualStart: "2026-11-20T08:00:00" },
+  // finished today, 5 min late → on time
+  doneOnTime: { _id: "T5", plannedStart: "2026-11-20T06:00:00", plannedEnd: "2026-11-20T09:00:00", actualStart: "2026-11-20T06:00:00", actualEnd: "2026-11-20T09:05:00" },
+  // finished today, 45 min late → late
+  doneLate: { _id: "T6", plannedStart: "2026-11-20T07:00:00", plannedEnd: "2026-11-20T10:00:00", actualStart: "2026-11-20T07:00:00", actualEnd: "2026-11-20T10:45:00" },
 };
 
 function fakeRepository({ open = [], completed = [] } = {}) {
@@ -44,6 +43,7 @@ function fakeRepository({ open = [], completed = [] } = {}) {
 // Calls a handler like Express would and returns what was sent
 async function call(handler, query = {}) {
   const result = { status: null, body: null, error: null };
+  const req = { query };
   const res = {
     status(code) {
       result.status = code;
@@ -54,7 +54,7 @@ async function call(handler, query = {}) {
       return this;
     },
   };
-  await handler({ query }, res, (err) => {
+  await handler(req, res, (err) => {
     result.error = err;
   });
   return result;
@@ -64,25 +64,6 @@ function makeController(data) {
   const repository = fakeRepository(data);
   return { repository, c: createTripReportController({ repository, getNow: () => NOW }) };
 }
-
-/* ---------------- Trip model ΓåÆ times ---------------- */
-
-test("model: date + departure/arrival time become Sri Lanka times", () => {
-  const t = toTripTimes(tripDoc("X", "09:30", "11:00"));
-  assert.strictEqual(t.plannedStart.toISOString(), new Date("2026-11-20T09:30:00+05:30").toISOString());
-  assert.strictEqual(t.plannedEnd.toISOString(), new Date("2026-11-20T11:00:00+05:30").toISOString());
-  assert.strictEqual(t.actualStart, null);
-});
-
-test("model: statuses from the Trip Planning screen are understood", () => {
-  assert.ok(toTripTimes(tripDoc("X", "09:00", "10:00", "In progress")).actualStart);
-  assert.ok(toTripTimes(tripDoc("X", "09:00", "10:00", "Completed")).actualEnd);
-  assert.strictEqual(toTripTimes(tripDoc("X", "09:00", "10:00", "Cancelled")).isCancelled, true);
-});
-
-test("model: a Completed trip's finish time is when it was marked Completed (updatedAt)", () => {
-  assert.strictEqual(toTripTimes(trips.doneLate).actualEnd.toISOString(), at("10:45").toISOString());
-});
 
 /* ---------------- Delayed Trips API ---------------- */
 
@@ -95,9 +76,7 @@ test("delayed: returns only late trips, most late first", async () => {
   assert.deepStrictEqual(r.body.data.map((t) => t.id), ["T1", "T2"]);
   assert.strictEqual(r.body.data[0].delayMinutes, 60);
   assert.strictEqual(r.body.data[1].delayMinutes, 30);
-  assert.strictEqual(r.body.data[0].calculatedStatus, "Delayed");
-  assert.strictEqual(r.body.data[0].status, "In progress"); // saved status is shown too
-  assert.strictEqual(r.body.data[0].route, "Colombo - Kandy");
+  assert.strictEqual(r.body.data[0].status, "Delayed");
 });
 
 test("delayed: trip inside the 15 minute grace time is not delayed", async () => {
@@ -159,7 +138,7 @@ test("completed: lists completed trips with on-time result", async () => {
   assert.strictEqual(late.onTime, false);
   assert.strictEqual(late.delayMinutes, 45);
   assert.strictEqual(onTime.onTime, true);
-  assert.strictEqual(onTime.calculatedStatus, "Completed");
+  assert.strictEqual(onTime.status, "Completed");
   assert.strictEqual(onTime.progressPercent, 100);
 });
 
@@ -175,16 +154,19 @@ test("completed: no trips gives rate null, not 0", async () => {
   assert.deepStrictEqual(r.body.data, { count: 0, onTime: 0, late: 0, onTimeRatePercent: null });
 });
 
-test("completed: default day is today (Sri Lanka)", async () => {
+test("completed: default range is today 00:00 – 23:59", async () => {
   const { c, repository } = makeController();
   await call(c.listCompleted);
-  assert.strictEqual(repository.calls.completed[0].day, "2026-11-20");
+  const { from, to } = repository.calls.completed[0];
+  assert.strictEqual(from.getTime(), new Date("2026-11-20T00:00:00").getTime());
+  assert.strictEqual(to.getTime(), new Date("2026-11-20T23:59:59.999").getTime());
 });
 
 test("completed: ?date= picks that day", async () => {
   const { c, repository } = makeController();
   await call(c.listCompleted, { date: "2026-11-18" });
-  assert.strictEqual(repository.calls.completed[0].day, "2026-11-18");
+  const { from } = repository.calls.completed[0];
+  assert.strictEqual(from.getTime(), new Date("2026-11-18T00:00:00").getTime());
 });
 
 test("completed: bad date gives a 400 error", async () => {

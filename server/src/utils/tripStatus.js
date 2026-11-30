@@ -1,5 +1,5 @@
-﻿// tripStatus.js
-// Backend Sprint 1 ΓÇô Trip Status Logic (Oshani)
+// tripStatus.js
+// Backend Sprint 1 – Trip Status Logic (Oshani)
 //
 // Works out the status of a trip (Scheduled, In transit, Delayed, Completed, Cancelled)
 // and how late a trip is. These are plain functions with no database code,
@@ -102,7 +102,7 @@ function isCompletedOnTime(trip) {
   return getDelayMinutes(trip) <= DELAY_GRACE_MINUTES;
 }
 
-// Trip progress in percent (0 ΓÇô 100), using the planned travel time
+// Trip progress in percent (0 – 100), using the planned travel time
 function getTripProgress(trip, now = new Date()) {
   const { plannedStart, plannedEnd } = checkTrip(trip);
   const actualStart = toTime(trip.actualStart);
@@ -130,10 +130,7 @@ function summarizeTrips(trips, now = new Date()) {
     completed: 0,
     cancelled: 0,
     completedOnTime: 0,
-    // percent of completed trips that were on time.
-    // null when nothing is completed yet: "no data" is not the same as "0 % on time"
-    // (same rule as the Completed Trips API).
-    onTimeRate: null,
+    onTimeRate: 0, // percent of completed trips that were on time
   };
 
   for (const trip of trips) {
@@ -155,7 +152,7 @@ function summarizeTrips(trips, now = new Date()) {
   return summary;
 }
 
-export {
+module.exports = {
   TRIP_STATUS,
   DELAY_GRACE_MINUTES,
   getDelayMinutes,

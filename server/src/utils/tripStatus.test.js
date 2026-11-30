@@ -1,9 +1,9 @@
-﻿// Tests for tripStatus.js (Oshani - Backend Sprint 1)
+// Tests for tripStatus.js (Oshani - Backend Sprint 1)
 // Run from the project folder with:  node --test server/src/utils/tripStatus.test.js
 
-import test from "node:test";
-import assert from "node:assert";
-import {
+const test = require("node:test");
+const assert = require("node:assert");
+const {
   TRIP_STATUS,
   getDelayMinutes,
   isDelayed,
@@ -11,7 +11,7 @@ import {
   isCompletedOnTime,
   getTripProgress,
   summarizeTrips,
-} from "./tripStatus.js";
+} = require("./tripStatus");
 
 // A sample trip: Colombo -> Kandy, 08:30 to 11:30 (3 hours)
 function makeTrip(extra = {}) {

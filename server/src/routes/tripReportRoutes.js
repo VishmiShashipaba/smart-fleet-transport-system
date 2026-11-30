@@ -1,17 +1,22 @@
-﻿// tripReportRoutes.js
-// Backend Sprint 2 ΓÇô Delayed Trips API ┬╖ Completed Trips API (Oshani)
+// tripReportRoutes.js
+// Backend Sprint 2 – Delayed Trips API · Completed Trips API (Oshani)
 //
-// Mounted in routes/index.js at /trips, BEFORE the general trip CRUD routes,
-// so "/delayed" and "/completed" are never mistaken for a trip id.
+// Mount in the main app BEFORE the general trip routes, so "/delayed" is not
+// mistaken for a trip id ("/:id"):
+//
+//   app.use("/api/trips", require("./routes/tripReportRoutes"));
+//   app.use("/api/trips", require("./routes/tripRoutes"));   // Yasith - Trip API
+//
+// Login / role checks can be added here when the auth middleware is ready.
 
-import { Router } from "express";
-import { tripReportController as c } from "../controllers/tripReportController.js";
+const express = require("express");
+const { tripReportController: c } = require("../controllers/tripReportController");
 
-const router = Router();
+const router = express.Router();
 
 router.get("/delayed", c.listDelayed);
 router.get("/delayed/count", c.countDelayed);
 router.get("/completed", c.listCompleted);
 router.get("/completed/count", c.countCompleted);
 
-export default router;
+module.exports = router;
