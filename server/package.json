@@ -1,22 +1,24 @@
 {
   "name": "smart-fleet-server",
   "version": "1.0.0",
-  "description": "Smart Fleet and Transportation Management System - Backend API",
+  "private": true,
+  "description": "Smart Fleet and Store Transportation Management System - backend API",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "test": "node --test test/**/*.test.js",
-    "seed": "node src/utils/seedVehicles.js"
+    "dev": "nodemon src/server.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "mongoose": "^8.8.2"
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.2",
+    "morgan": "^1.12.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.14"
   }
 }

@@ -1,21 +1,18 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
+// Connects to MongoDB using MONGO_URI from server/.env
 const connectDB = async () => {
-  // Support both MONGO_URI (team standard) and MONGODB_URI
-  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
-
-  try {
-    const targetUri = uri || 'mongodb://localhost:27017/smart_fleet';
-    
-    const conn = await mongoose.connect(targetUri, {
-      serverSelectionTimeoutMS: 5000
-    });
-    console.log(`[Database] MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.warn(`\n⚠️  [Database Notice] Could not connect to MongoDB: ${error.message}`);
-    console.warn('👉 The server is running in in-memory fallback mode.');
-    console.warn('👉 Check network connection or ensure 0.0.0.0/0 is whitelisted in MongoDB Atlas.\n');
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    throw new Error("MONGO_URI is missing. Copy server/.env.example to server/.env and set it.");
   }
+
+  mongoose.connection.on("disconnected", () => console.warn("MongoDB disconnected"));
+  mongoose.connection.on("error", (err) => console.error("MongoDB error:", err.message));
+
+  const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
+  console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+  return conn;
 };
 
 export default connectDB;
